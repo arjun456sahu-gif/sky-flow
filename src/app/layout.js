@@ -31,6 +31,7 @@
 import './globals.css';
 import NavBar from "@/components/NavBar"; // Apne Navbar component ko import karein
 import Footer from "@/components/Footer"; // Footer component ko import karein  
+import { Analytics } from "@vercel/analytics/react";
 
 export const metadata = {
   title: 'Job Aggregator Portal',
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
           {children}
         </main>
         <Footer/>
+        <Analytics />
       </body>
 
     </html>

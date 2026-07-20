@@ -137,49 +137,23 @@
 // }
 
 
+// src/app/page.js
 import JobCard from "@/components/JobCard";
 import Header from "@/components/Header";
-
-// Local aur Vercel Live dono par sahi path banane ke liye helper
-function getBaseUrl() {
-  if (process.env.VERCEL_URL) {
-    // Vercel live deploy par apna domain automatically deta hai
-    return `https://${process.env.VERCEL_URL}`;
-  }
-  return "http://localhost:3000";
-}
-
-// Apne hi backend server (/api/jobs) se data fetch karna
-async function getJobs() {
-  try {
-    const baseUrl = getBaseUrl();
-    const API_URL = `${baseUrl}/api/jobs`; // Perfectly configured dynamic path
-
-    const res = await fetch(API_URL, {
-      next: { revalidate: 300 }
-    });
-
-    if (!res.ok) return [];
-
-    const json = await res.json();
-    const jobsData = json.jobs || [];
-    
-    // UI ke hisaab se format karna
-    return jobsData.map((job, index) => ({
-      id: job.slug || `job-${index}`, 
-      title: job.title || "Untitled Position",
-      company: job.company_name || "Unknown Company",
-      location: job.location || "Remote",
-      url: job.url || "#"
-    }));
-  } catch (error) {
-    console.error("Page fetch error:", error);
-    return [];
-  }
-}
+import { fetchExternalJobs } from "@/lib/getJobsData"; // Direct secure import
 
 export default async function HomePage() {
-  const apiJobs = await getJobs();
+  // Bina kisi localhost error ke direct server-side data laya
+  const rawJobs = await fetchExternalJobs();
+
+  // UI ke hisaab se format kiya
+  const apiJobs = rawJobs.map((job, index) => ({
+    id: job.slug || `job-${index}`, 
+    title: job.title || "Untitled Position",
+    company: job.company_name || "Unknown Company",
+    location: job.location || "Remote",
+    url: job.url || "#"
+  }));
 
   return (
     <>

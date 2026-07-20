@@ -43,36 +43,12 @@
 // }
 
 
+// src/app/api/jobs/route.js
 import { NextResponse } from 'next/server';
+import { fetchExternalJobs } from '@/lib/getJobsData';
 
 export async function GET() {
-  try {
-    // 1. Environment variable se API link uthaya
-    const apiUrl = process.env.VITE_API_URL;
-
-    if (!apiUrl) {
-      return NextResponse.json({ jobs: [], error: "API URL environment variable me nahi mila" }, { status: 500 });
-    }
-
-    // 2. Bahari server se data fetch kiya
-    const res = await fetch(apiUrl, {
-      next: { revalidate: 300 }, // 5 min cache
-      headers: {
-        'Accept': 'application/json',
-      }
-    });
-
-    if (!res.ok) {
-      throw new Error(`External API status: ${res.status}`);
-    }
-
-    const data = await res.json();
-
-    // 3. Page.js ko saaf-suthra data bheja
-    return NextResponse.json({ jobs: data.data || [] });
-
-  } catch (error) {
-    console.error("Backend API Error:", error.message);
-    return NextResponse.json({ jobs: [], error: error.message }, { status: 500 });
-  }
+  // Bhale hi koi bahar se ya mobile app se is API ko call kare, data mil jayega
+  const jobs = await fetchExternalJobs();
+  return NextResponse.json({ jobs });
 }

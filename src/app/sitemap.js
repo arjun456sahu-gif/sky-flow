@@ -1,8 +1,10 @@
+// src/app/sitemap.js
+
 export default async function sitemap() {
   const baseUrl = "https://sky-flow-pied.vercel.app";
 
-  // Static routes
-  const routes = ["","/","/coming-soon", "/settings"].map((route) => ({
+  // Array me sirf unique routes rakhein (duplicate "/" na lagayein)
+  const routes = ["", "/coming-soon", "/settings"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: "daily",

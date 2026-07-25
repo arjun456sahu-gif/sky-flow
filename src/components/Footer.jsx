@@ -20,13 +20,13 @@ export default function Footer() {
               Explore Roles
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><Link href="/jobs" prefetch={false} className="hover:text-sky-600 transition">All Open Jobs</Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">All Open Jobs</Link></li>
               <li>
-                <Link href="/remote" prefetch={false} className="hover:text-sky-600 transition inline-flex items-center gap-1.5">
+                <Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition inline-flex items-center gap-1.5">
                   Remote Only <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
                 </Link>
               </li>
-              <li><Link href="/Settings" prefetch={false} className="hover:text-sky-600 transition">Profile</Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Profile</Link></li>
               <li><Link href="/salary-guide" prefetch={false} className="hover:text-sky-600 transition">Salary Guide</Link></li>
             </ul>
           </div>
@@ -37,7 +37,7 @@ export default function Footer() {
               Indexed Sources
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><a href="#" className="hover:text-sky-600 transition">LinkedIn Jobs</a></li>
+              <li><a href="https://www.linkedin.com/" className="hover:text-sky-600 transition">LinkedIn Jobs</a></li>
               <li><a href="#" className="hover:text-sky-600 transition">Wellfound (AngelList)</a></li>
               <li><a href="#" className="hover:text-sky-600 transition">WeWorkRemotely</a></li>
               <li><a href="#" className="hover:text-sky-600 transition">YC Startup Directory</a></li>

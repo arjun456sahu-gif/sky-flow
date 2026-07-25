@@ -1,115 +1,21 @@
-// // import HeroSection from "@/components/HeroSection";
+
+// // src/app/page.js
 // import JobCard from "@/components/JobCard";
 // import Header from "@/components/Header";
-// // Ye dummy data hai jo API se aane wale JSON jaisa hai
-// const apiJobs = [
-//   {
-//     id: 1,
-//     title: "Senior Next.js & Tailwind Developer",
-//     company: "Vercel Ecosystem",
-//     location: "Remote (Worldwide)",
-//     salary: "$120k - $150k",
-//     type: "Full-Time",
-//     postedDate: "2h ago",
-//     source: "Wellfound",
-//     tags: ["Next.js", "React", "Tailwind CSS", "TypeScript"],
-//     applyUrl: "https://wellfound.com"
-//   },
-//   {
-//     id: 2,
-//     title: "Frontend Engineer (UI/UX Focus)",
-//     company: "Stripe",
-//     location: "San Francisco, CA / Remote",
-//     salary: "$140k - $170k",
-//     type: "Full-Time",
-//     postedDate: "5h ago",
-//     source: "LinkedIn",
-//     tags: ["React", "UI/UX", "CSS", "Figma"],
-//     applyUrl: "https://linkedin.com"
-//   },
-//   {
-//     id: 3,
-//     title: "React Native Mobile Developer",
-//     company: "Airbnb",
-//     location: "Remote",
-//     salary: "$110k - $135k",
-//     type: "Contract",
-//     postedDate: "1d ago",
-//     source: "WeWorkRemotely",
-//     tags: ["React Native", "Mobile", "iOS", "Android"],
-//     applyUrl: "https://weworkremotely.com"
-//   }
-// ];
+// import { fetchExternalJobs } from "@/lib/getJobsData"; // Direct secure import
 
-// // Aapka Main Homepage
-// export default function HomePage() {
-//   return (
-//     <>
-//       {/* 1. Upar Hero Section dikhega */}
-//       <Header/>
-
-//       {/* 2. Hero Section ke just niche ye Jobs Grid dikhega */}
-//       <section className="py-16 bg-white">
-//         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
-//           {/* Section Header */}
-//           <div className="flex items-center justify-between mb-8">
-//             <div>
-//               <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-//                 Latest Aggregated <span className="text-sky-600">Jobs</span>
-//               </h2>
-//               <p className="text-sm sm:text-base text-slate-500 mt-1">
-//                 Showing real-time job drops from top tech platforms.
-//               </p>
-//             </div>
-//           </div>
-
-//           {/* Responsive 3-Column Grid */}
-//           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-//             {apiJobs.map((job) => (
-//               <JobCard key={job.id} job={job} />
-//             ))}
-//           </div>
-
-//         </div>
-//       </section>
-//     </>
-//   );
-// }
-
-
-// live website m data nhi aa rha routes s kyuki page.js m fetch /api/jobs/routes ka url sahi fetch nhi ho pa rha  h, isliye backend m data fetch nhi ho rha, isliye frontend m data show nhi ho rha.
-// import JobCard from "@/components/JobCard";
-// import Header from "@/components/Header";
-
-// // 1. Data Fetching Function
-// async function getJobs() {
-//   const API_URL = "/api/jobs"; // Yeh Next.js API route hai jo backend se data fetch karega
-//   try {
-//     const res = await fetch(API_URL, {
-//       next: { revalidate: 300 }
-//     });
-
-//     if (!res.ok) return [];
-
-//     const json = await res.json();
-//     return (json.data || []).map((job, index) => ({
-//       // Math.random() hata diya, ab 'slug' ya 'index' use karenge
-//       id: job.slug || `job-${index}`, 
-//       title: job.title || "Untitled Position",
-//       company: job.company_name || "Unknown Company",
-//       location: job.location || "Remote",
-//       url: job.url || "#"
-//     }));
-//   } catch (error) {
-//     console.error("Fetch Error:", error);
-//     return [];
-//   }
-// }
-
-// // 2. Default Export Component (Yeh bahut zaroori hai)
 // export default async function HomePage() {
-//   const apiJobs = await getJobs();
+//   // Bina kisi localhost error ke direct server-side data laya
+//   const rawJobs = await fetchExternalJobs();
+
+//   // UI ke hisaab se format kiya
+//   const apiJobs = rawJobs.map((job, index) => ({
+//     id: job.slug || `job-${index}`, 
+//     title: job.title || "Untitled Position",
+//     company: job.company_name || "Unknown Company",
+//     location: job.location || "Remote",
+//     url: job.url || "#"
+//   }));
 
 //   return (
 //     <>
@@ -121,14 +27,20 @@
 //           </h1>
 
 //           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-//             {apiJobs.map((job, index) => (
-//               <div 
-//                 key={job.id} 
-//                 className={index >= 20 ? "hidden md:block" : "block"}
-//               >
-//                 <JobCard job={job} />
-//               </div>
-//             ))}
+//             {apiJobs.length > 0 ? (
+//               apiJobs.map((job, index) => (
+//                 <div 
+//                   key={job.id} 
+//                   className={index >= 20 ? "hidden md:block" : "block"}
+//                 >
+//                   <JobCard job={job} />
+//                 </div>
+//               ))
+//             ) : (
+//               <p className="text-slate-500 col-span-3 text-center py-10">
+//                 No jobs found or server loading...
+//               </p>
+//             )}
 //           </div>
 //         </div>
 //       </main>
@@ -137,51 +49,93 @@
 // }
 
 
-// src/app/page.js
-import JobCard from "@/components/JobCard";
+
+import { fetchAdzunaJobs } from "@/lib/adzuna";
 import Header from "@/components/Header";
-import { fetchExternalJobs } from "@/lib/getJobsData"; // Direct secure import
 
 export default async function HomePage() {
-  // Bina kisi localhost error ke direct server-side data laya
-  const rawJobs = await fetchExternalJobs();
-
-  // UI ke hisaab se format kiya
-  const apiJobs = rawJobs.map((job, index) => ({
-    id: job.slug || `job-${index}`, 
-    title: job.title || "Untitled Position",
-    company: job.company_name || "Unknown Company",
-    location: job.location || "Remote",
-    url: job.url || "#"
-  }));
+  // 1. Query ko "internship" set kiya hai taaki sirf fresh internships fetch hon
+  const jobs = await fetchAdzunaJobs({ query: "internship"});
 
   return (
     <>
-      <Header />
-      <main className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-black text-slate-900 mb-8">
-            Latest <span className="text-sky-600">Tech Jobs</span>
-          </h1>
+    <Header />
+  
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      
+      {/* Header */}
+      <div className="mb-8">
+        <span className="inline-block px-3 py-1 rounded-full bg-sky-50 border border-sky-100 text-sky-700 font-bold text-[11px] uppercase tracking-wider mb-3">
+          Live API Feed
+        </span>
+        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Latest <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">Internships</span>
+        </h1>
+        <p className="mt-1 text-sm text-slate-500 font-medium">
+          Real-time internship opportunities fetched directly from Adzuna API.
+        </p>
+      </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {apiJobs.length > 0 ? (
-              apiJobs.map((job, index) => (
-                <div 
-                  key={job.id} 
-                  className={index >= 20 ? "hidden md:block" : "block"}
-                >
-                  <JobCard job={job} />
-                </div>
-              ))
-            ) : (
-              <p className="text-slate-500 col-span-3 text-center py-10">
-                No jobs found or server loading...
-              </p>
-            )}
-          </div>
+      {/* 2. Job / Internship Cards Grid */}
+      {jobs.length === 0 ? (
+        <div className="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200">
+          <p className="text-slate-500 font-semibold text-sm">
+            No internships found. Please check your `.env.local` API keys and restart the server (`npm run dev`).
+          </p>
         </div>
-      </main>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {jobs.map((job) => (
+            <div 
+              key={job.id} 
+              className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-sky-300 transition-all flex flex-col justify-between"
+            >
+              <div>
+                {/* Company & Date */}
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100 truncate max-w-[150px]">
+                    {job.company?.display_name || "Verified Company"}
+                  </span>
+                  <span className="text-[11px] text-slate-400 font-medium shrink-0">
+                    {job.created ? new Date(job.created).toLocaleDateString() : "Recent"}
+                  </span>
+                </div>
+
+                {/* Internship Title */}
+                <h2 className="text-lg font-black text-slate-900 tracking-tight line-clamp-2 mb-2">
+                  {job.title}
+                </h2>
+
+                {/* Location */}
+                <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mb-4">
+                  <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  {job.location?.display_name || "India"}
+                </p>
+              </div>
+
+              {/* Stipend & Apply Button */}
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
+                <span className="text-xs font-bold text-slate-700">
+                  {job.salary_min ? `₹${job.salary_min.toLocaleString()} /mo` : "Stipend Disclosed on Site"}
+                </span>
+                <a
+                  href={job.redirect_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-600 transition shadow-sm"
+                >
+                  Apply &rarr;
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+    </div>
     </>
   );
 }

@@ -10,6 +10,11 @@ export const metadata = {
     template: "%s | skyflow_ui"
   },
   description: "Find the best live internships and remote tech jobs aggregated in real-time from top global platforms.",
+  icons: {
+    icon: '/favicon.ico', // ya '/icon.png'
+    shortcut: '/favicon.ico',
+    apple: '/apple-touch-icon.png', // (Agar aapne ye file public folder me rakhi ho toh)
+  },
   keywords: ["student internships", "remote tech jobs", "developer internships India", "skyflow_ui"],
   authors: [{ name: "skyflow_ui" }],
   

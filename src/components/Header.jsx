@@ -3,7 +3,7 @@ import Link from "next/link";
 
 // Job Aggregator ke updated links
 const links = [
-  { name: 'Explore All Jobs', href: '/coming-soon' },
+  { name: 'Explore All Internship', href: '/explore' },
   { name: 'Remote Roles Only', href: '/coming-soon'  },
   { name: 'Browse Companies', href: '/coming-soon'  },
   { name: 'Salary Insights', href: '/coming-soon'  },

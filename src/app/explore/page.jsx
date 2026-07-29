@@ -1,21 +1,21 @@
 // src/app/explore/page.jsx
-import Header from "@/components/Header";
+
 import JobRow from "@/components/JobRow";
 
 const TECH_STACKS = [
-  { title: "⚛️ Trending in React & Web Dev", query: "React intern" },
-  { title: "🐍 Fresh Python & AI Opportunities", query: "Python intern" },
-  { title: "☕ Java & Software Engineering", query: "Java developer" },
-  { title: "🟢 Node.js & Backend Roles", query: "Node.js intern" },
-  { title: "📊 Data Science & Analytics", query: "Data Science" },
-  { title: "☁️ Cloud, DevOps & Full Stack", query: "Full Stack intern" },
+  { title: "Trending in React & Web Dev", query: "React intern" },
+  { title: "Fresh Python & AI Opportunities", query: "Python intern" },
+  { title: " Java & Software Engineering", query: "Java developer" },
+  { title: "Node.js & Backend Roles", query: "Node.js intern" },
+  { title: "Data Science & Analytics", query: "Data Science" },
+  { title: "Cloud, DevOps & Full Stack", query: "Full Stack intern" },
 ];
 
 export default function ExplorePage() {
   return (
     <>
       {/* Navbar Header Restored */}
-      <Header />
+  
 
       {/* ⚡ PRO FIX: 'overflow-x-hidden w-full' lagane se mobile par poora page left-right hilna completely band ho jayega! */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 overflow-x-hidden w-full">

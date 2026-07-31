@@ -1,3 +1,6 @@
+
+
+
 // src/components/JobRow.jsx
 "use client";
 
@@ -5,13 +8,13 @@ import React, { useState, useEffect, useRef } from "react";
 import JobCard from "./JobCard";
 import Link from "next/link";
 
-// ⚡ FIX: 'jobs' prop ki jagah wapas 'query' kar diya hai taaki ye khud data fetch kare
-export default function JobRow({ title, query }) {
+// ⚡ OPTIMIZATION 1: React.memo() add kiya! Ab jab nayi row aayegi, toh purani rows dubara render nahi hongi (Massive CPU saver).
+export default React.memo(function JobRow({ title, query }) {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   const rowRef = useRef(null);
 
-  // ⚡ API FETCH LOGIC RESTORED
+  // API FETCH LOGIC
   useEffect(() => {
     let isMounted = true;
 
@@ -66,7 +69,6 @@ export default function JobRow({ title, query }) {
         </div>
       </div>
 
-      {/* ⚡ LOADING SKELETON RESTORED */}
       {loading ? (
         <div className="flex gap-4 sm:gap-6 overflow-hidden py-2 w-full">
           {[1, 2, 3, 4].map((n) => (
@@ -80,9 +82,10 @@ export default function JobRow({ title, query }) {
           </p>
         </div>
       ) : (
+        /* ⚡ OPTIMIZATION 2: 'transform-gpu' lagaya hai jisse swiping/scrolling seedha graphic card handle karega. No UI stutter! */
         <div
           ref={rowRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth snap-x snap-mandatory pb-6 pt-1 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x"
+          className="flex gap-4 sm:gap-6 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth snap-x snap-mandatory pb-6 pt-1 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden touch-pan-x transform-gpu"
         >
           {jobs.map((job) => {
             const formattedJob = {
@@ -105,4 +108,4 @@ export default function JobRow({ title, query }) {
       )}
     </div>
   );
-}
+});

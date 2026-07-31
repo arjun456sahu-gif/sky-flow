@@ -2,9 +2,10 @@
 
 // src/components/JobCard.jsx
 import React from "react";
-import Link from "next/link";
+// ⚡ IMPORT HATA DIYA: Link ki zaroorat nahi hai ab
 
-export default function JobCard({ job }) {
+// React.memo() lagaya hai taaki lag khatam ho jaye
+export default React.memo(function JobCard({ job }) {
   // Safe fallbacks agar API se koi data missing ho
   const {
     title = "Senior UX Designer",
@@ -37,14 +38,21 @@ export default function JobCard({ job }) {
 
         {/* 2. Middle Row: Bold Title & Location Pin */}
         <div className="mb-6">
-          <Link href={`/jobs/${job?.id || '1'}`} className="block group-hover:text-blue-600 transition-colors">
+          
+          {/* ⚡ THE FIX: Yahan <Link> hata kar normal <a> tag lagaya hai jo seedha applyUrl par bhejega */}
+          <a 
+            href={applyUrl} 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="block group-hover:text-blue-600 transition-colors"
+          >
             <h3 className="text-lg sm:text-xl font-black text-slate-950 line-clamp-2 leading-snug mb-2 tracking-tight">
               {title}
             </h3>
-          </Link>
+          </a>
 
           {/* Clean Location Text with Simple Pin */}
-          <p className="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-1.5">
+          <p className="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-1.5 mt-2">
             <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -73,4 +81,4 @@ export default function JobCard({ job }) {
 
     </div>
   );
-}
+});

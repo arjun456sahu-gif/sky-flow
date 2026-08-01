@@ -12,6 +12,8 @@ export default async function HomePage() {
     <Header />
     <Main />
       <About />
+
+      
       </>
   );
 }

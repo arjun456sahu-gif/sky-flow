@@ -53,7 +53,7 @@ export default function Footer() {
               <li><Link href="/post-job" prefetch={false} className="text-sky-600 font-bold hover:underline">Post a Job &rarr;</Link></li>
               <li><Link href="/pricing" prefetch={false} className="hover:text-sky-600 transition">Pricing & Plans</Link></li>
               <li><Link href="/login" prefetch={false} className="hover:text-sky-600 transition">Recruiter Portal</Link></li>
-              <li><Link href="/ats" prefetch={false} className="hover:text-sky-600 transition">ATS Integrations</Link></li>
+              <li><Link href="/Ats" prefetch={false} className="hover:text-sky-600 transition">Resume maker </Link></li>
             </ul>
           </div>
 

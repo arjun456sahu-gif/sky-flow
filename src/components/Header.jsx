@@ -5,8 +5,8 @@ import Link from "next/link";
 const links = [
   { name: 'Explore All Internship', href: '/explore' },
   { name: 'Remote Roles Only', href: '/Remote'  },
-  { name: 'Browse Companies', href: '/coming-soon'  },
-  { name: 'Salary Insights', href: '/coming-soon'  },
+  { name: 'Companies Insights', href: '/Insights'  },
+  { name: 'Onboarding time!', href: '/coming-soon'  },
 ];
 
 // Aggregator platform stats

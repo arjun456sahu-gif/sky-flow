@@ -66,7 +66,7 @@ export default function Footer() {
               <li><Link href="/about" prefetch={false} className="hover:text-sky-600 transition">About skyflow_ui</Link></li>
               <li><Link href="/api" prefetch={false} className="hover:text-sky-600 transition">Developer API</Link></li>
               <li><Link href="/privacy" prefetch={false} className="hover:text-sky-600 transition">Privacy Policy</Link></li>
-              <li><Link href="/terms" prefetch={false} className="hover:text-sky-600 transition">Terms of Service</Link></li>
+              <li><Link href="/Terms" prefetch={false} className="hover:text-sky-600 transition">Terms of Service</Link></li>
             </ul>
           </div>
 

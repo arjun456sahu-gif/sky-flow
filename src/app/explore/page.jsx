@@ -5,7 +5,7 @@
 
 import React from "react";
 import JobRow from "@/components/JobRow";
-import Ats from "@/components/Ats";
+import Ats from "@/components/Ats";;
 
 export default function HomeLayout() {
   const categories = [
@@ -19,8 +19,7 @@ export default function HomeLayout() {
 
   return (
   <>
-  <Ats />
-   
+<Ats />
     <main className="w-full overflow-x-hidden overscroll-x-none block">
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">

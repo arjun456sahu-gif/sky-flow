@@ -5,7 +5,7 @@ import Link from "next/link";
 const links = [
   { name: 'Explore All Internship', href: '/explore' },
   { name: 'Remote Roles Only', href: '/Remote'  },
-  { name: 'Jobs', href: '/Insights'  },
+  { name: 'Jobs', href: '/coming-soon'  },
   { name: 'Onboarding time!', href: '/coming-soon'  },
 ];
 

@@ -47,7 +47,7 @@ export default function HomePage() {
               </svg>
             </Link>
             <Link 
-              href="/About" 
+              href="/" 
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center"
             >
               How it works

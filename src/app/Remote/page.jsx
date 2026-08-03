@@ -1,6 +1,6 @@
 
 import { fetchAdzunaJobs } from "@/lib/adzuna";
-import Ats from "@/components/Ats";
+// import Ats from "@/components/Ats"; for upcomming api
 
 // ⚡ MAGIC LINE: Is page ko har 1800 seconds (30 mins) me Vercel background me auto-refresh/rebuild karega
 export const revalidate = 1800;
@@ -52,7 +52,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Ats />
+      {/* <Ats /> */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         
         {/* Header */}

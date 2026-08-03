@@ -63,7 +63,7 @@ export default function Footer() {
             <ul className="space-y-3 font-medium text-slate-500">
               <li>
                 {/* 2. Fixed email format here */}
-                <a href="mailto:arjun.kumar@gmail.com" className="hover:text-sky-600 transition">
+                <a href="mailto:arjun456sahu@gmail.com" className="hover:text-sky-600 transition">
                   Email Me
                 </a>
               </li>

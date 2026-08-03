@@ -1,10 +1,50 @@
 
-
 import { fetchAdzunaJobs } from "@/lib/adzuna";
 import Ats from "@/components/Ats";
 
 // ⚡ MAGIC LINE: Is page ko har 1800 seconds (30 mins) me Vercel background me auto-refresh/rebuild karega
 export const revalidate = 1800;
+
+// 🕒 THE UNIVERSAL DATE FIXER (Server-Side Safe)
+const formatServerDate = (dateString) => {
+  if (!dateString) return "New";
+  
+  try {
+    let date;
+    
+    // Agar format me time nahi hai, sirf date hai (e.g., "2026-08-04")
+    if (typeof dateString === 'string' && dateString.includes('-') && !dateString.includes('T')) {
+       const parts = dateString.split('T')[0].split('-'); 
+       date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 0, 0, 0));
+    } else {
+       date = new Date(dateString);
+    }
+
+    if (isNaN(date.getTime())) return "New"; 
+
+    const now = new Date();
+    // Vercel server aur API dono ko strictly UTC midnight par compare karenge
+    const todayStrict = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const jobDateStrict = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+
+    const diffInDays = Math.floor((todayStrict - jobDateStrict) / (1000 * 60 * 60 * 24));
+    
+    // Future date prevention
+    if (diffInDays <= 0) return "Today"; 
+    
+    if (diffInDays === 1) return "Yesterday";
+    if (diffInDays < 30) return `${diffInDays}d ago`;
+
+    // Strict Date Formatting in UTC to prevent timezone shifts
+    return jobDateStrict.toLocaleDateString("en-IN", {
+      timeZone: "UTC", 
+      day: "2-digit",
+      month: "short",
+    });
+  } catch (error) {
+    return "New";
+  }
+};
 
 export default async function HomePage() {
   // 1. Query ko "internship" set kiya hai taaki sirf fresh internships fetch hon
@@ -12,8 +52,9 @@ export default async function HomePage() {
 
   return (
     <>
-<Ats />
+      <Ats />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
         {/* Header */}
         <div className="mb-8">
           <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-[11px] uppercase tracking-wider mb-3">
@@ -23,7 +64,7 @@ export default async function HomePage() {
             Latest <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">Internships</span>
           </h1>
           <p className="mt-1 text-sm text-slate-500 font-medium">
-            Showing the top 20 freshest internship opportunities fetched in real-time from Adzuna API.
+            Showing the top {jobs.length} freshest internship opportunities fetched in real-time from API.
           </p>
         </div>
 
@@ -48,19 +89,26 @@ export default async function HomePage() {
                       {job.company?.display_name || "Verified Company"}
                     </span>
                     
-                    {/* FIXED: Added suppressHydrationWarning={true} here to stop date mismatch error */}
+                    {/* FIXED: Date Formatter Lagaya Hai Yahan */}
                     <span 
                       suppressHydrationWarning={true}
                       className="text-[11px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md shrink-0"
                     >
-                      {job.created ? new Date(job.created).toLocaleDateString("en-IN", { day: 'numeric', month: 'short' }) : "New"}
+                      {formatServerDate(job.created)}
                     </span>
                   </div>
 
                   {/* Internship Title */}
-                  <h2 className="text-lg font-black text-slate-900 tracking-tight line-clamp-2 mb-2">
-                    {job.title}
-                  </h2>
+                  <a 
+                    href={job.redirect_url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="block group-hover:text-sky-600 transition-colors"
+                  >
+                    <h2 className="text-lg font-black text-slate-900 tracking-tight line-clamp-2 mb-2">
+                      {job.title}
+                    </h2>
+                  </a>
 
                   {/* Location */}
                   <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mb-4">
@@ -74,14 +122,14 @@ export default async function HomePage() {
 
                 {/* Stipend & Apply Button */}
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
-                  <span className="text-xs font-bold text-slate-700">
-                    {job.salary_min ? `₹${Math.round(job.salary_min).toLocaleString()} /mo` : "Stipend Disclosed on Site"}
+                  <span className="text-xs font-bold text-slate-700 truncate max-w-[140px]">
+                    {job.salary_min ? `₹${Math.round(job.salary_min).toLocaleString()} /mo` : "Stipend Disclosed"}
                   </span>
                   <a
                     href={job.redirect_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-600 transition shadow-sm"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-600 transition shadow-sm shrink-0"
                   >
                     Apply &rarr;
                   </a>

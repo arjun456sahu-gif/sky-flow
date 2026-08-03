@@ -1,6 +1,5 @@
 
-
-"use client";
+"use client"; // 1. Fixed missing quote here
 
 import Link from "next/link";
 
@@ -11,7 +10,7 @@ export default function Footer() {
     <footer className="bg-white border-t border-slate-200/60 text-slate-600 pt-12 pb-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* ================= MAIN SECTION: Structured Link Columns ================= */}
+        {/* ================= MAIN SECTION ================= */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 text-sm">
           
           {/* Column 1: For Job Seekers */}
@@ -22,57 +21,68 @@ export default function Footer() {
             <ul className="space-y-3 font-medium text-slate-500">
               <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">All Open Jobs</Link></li>
               <li>
-                <Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition inline-flex items-center gap-1.5">
+                <Link href="/Remote" prefetch={false} className="hover:text-sky-600 transition inline-flex items-center gap-1.5">
                   Remote Only <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
                 </Link>
               </li>
               <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Profile</Link></li>
-              <li><Link href="/salary-guide" prefetch={false} className="hover:text-sky-600 transition">Salary Guide</Link></li>
             </ul>
           </div>
 
-          {/* Column 2: Aggregated Platforms */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
-              Indexed Sources
-            </h4>
-            <ul className="space-y-3 font-medium text-slate-500">
-              <li><a href="https://www.linkedin.com/" className="hover:text-sky-600 transition">LinkedIn Jobs</a></li>
-              <li><a href="#" className="hover:text-sky-600 transition">Wellfound (AngelList)</a></li>
-              <li><a href="#" className="hover:text-sky-600 transition">WeWorkRemotely</a></li>
-              <li><a href="#" className="hover:text-sky-600 transition">YC Startup Directory</a></li>
-            </ul>
-          </div>
-
-          {/* Column 3: For Employers */}
+          {/* Column 2: For Employers */}
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
               Employers
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><Link href="/post-job" prefetch={false} className="text-sky-600 font-bold hover:underline">Post a Job &rarr;</Link></li>
-              <li><Link href="/pricing" prefetch={false} className="hover:text-sky-600 transition">Pricing & Plans</Link></li>
-              <li><Link href="/login" prefetch={false} className="hover:text-sky-600 transition">Recruiter Portal</Link></li>
-              <li><Link href="/Ats" prefetch={false} className="hover:text-sky-600 transition">Resume maker </Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="text-sky-600 font-bold hover:underline">Post a Job &rarr;</Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Pricing & Plans</Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Recruiter Portal</Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Resume maker </Link></li>
             </ul>
           </div>
 
-          {/* Column 4: Platform & Legal */}
+          {/* Column 3: Platform & Legal */}
           <div>
             <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
               Platform
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><Link href="/about" prefetch={false} className="hover:text-sky-600 transition">About skyflow_ui</Link></li>
-              <li><Link href="/api" prefetch={false} className="hover:text-sky-600 transition">Developer API</Link></li>
+              <li><Link href="/" prefetch={false} className="hover:text-sky-600 transition">About skyflow_ui</Link></li>
+              <li><Link href="/comming-soon" prefetch={false} className="hover:text-sky-600 transition">Developer API</Link></li>
               <li><Link href="/privacy" prefetch={false} className="hover:text-sky-600 transition">Privacy Policy</Link></li>
               <li><Link href="/Terms" prefetch={false} className="hover:text-sky-600 transition">Terms of Service</Link></li>
             </ul>
           </div>
 
+          {/* Column 4: Contact Developer */}
+          <div>
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4">
+              Contact 
+            </h4>
+            <ul className="space-y-3 font-medium text-slate-500">
+              <li>
+                {/* 2. Fixed email format here */}
+                <a href="mailto:arjun.kumar@gmail.com" className="hover:text-sky-600 transition">
+                  Email Me
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition">
+                  GitHub Profile
+                </a>
+              </li>
+              <li>
+                <a href="https://linkedin.com/in/arjun-kumar-a0730a305" target="_blank" rel="noopener noreferrer" className="hover:text-sky-600 transition">
+                  LinkedIn Connect
+                </a>
+              </li>
+            </ul>
+          </div>
+
         </div>
 
-        {/* ================= BOTTOM SECTION: Copyright & Socials ================= */}
+        {/* ================= BOTTOM SECTION ================= */}
         <div className="pt-8 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-normal">
           
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-6 text-center sm:text-left">

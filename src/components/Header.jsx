@@ -4,8 +4,8 @@ import Link from "next/link";
 // Job Aggregator ke updated links
 const links = [
   { name: 'Explore All Internship', href: '/explore' },
-  { name: 'Remote Roles Only', href: '/Remote'  },
-  { name: 'Jobs', href: '/coming-soon'  },
+  { name: 'jobs', href: '/Remote'  },
+  { name: 'verified Internship', href: '/coming-soon'  },
   { name: 'Onboarding time!', href: '/coming-soon'  },
 ];
 

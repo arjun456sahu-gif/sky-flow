@@ -25,7 +25,7 @@ export default function Footer() {
                   Remote Only <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
                 </Link>
               </li>
-              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Profile</Link></li>
+              <li><Link href="/Settings" prefetch={false} className="hover:text-sky-600 transition">Profile</Link></li>
             </ul>
           </div>
 

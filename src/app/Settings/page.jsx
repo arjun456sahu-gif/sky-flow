@@ -208,7 +208,7 @@ export default function SettingsPage() {
                   type="text" 
                   value={fullName} 
                   onChange={(e) => setFullName(e.target.value)} 
-                  placeholder="e.g. Arjun Kumar"
+                  placeholder="e.g. John Doe"
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white outline-none"
                 />
               </div>
@@ -219,7 +219,7 @@ export default function SettingsPage() {
                   type="text" 
                   value={username} 
                   onChange={(e) => setUsername(e.target.value)} 
-                  placeholder="e.g. arjun_dev"
+                  placeholder="e.g. john_doe"
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white outline-none"
                 />
               </div>
@@ -231,7 +231,7 @@ export default function SettingsPage() {
                 type="tel" 
                 value={phone} 
                 onChange={(e) => setPhone(e.target.value)} 
-                placeholder="+91 98765 43210"
+                placeholder="+91 "
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-medium focus:bg-white outline-none"
               />
             </div>

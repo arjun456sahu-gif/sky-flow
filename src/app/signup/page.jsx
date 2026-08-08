@@ -76,7 +76,7 @@ export default function SignupPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="block w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 focus:border-sky-500 focus:ring-sky-500 focus:outline-none font-medium"
-                  placeholder="e.g. arjun_dev"
+                  placeholder="e.g. john_doe"
                 />
               </div>
             </div>
@@ -104,7 +104,7 @@ export default function SignupPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="block w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 focus:border-sky-500 focus:ring-sky-500 focus:outline-none font-medium"
-                  placeholder="••••••••"
+                  placeholder= " "
                 />
               </div>
             </div>

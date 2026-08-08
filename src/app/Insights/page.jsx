@@ -1,123 +1,215 @@
-// src/app/company-insights/page.jsx
-import React from "react";
 
+
+
+// src/app/custom-internships/page.jsx
+"use client";
+
+import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-export const metadata = {
-  title: "Company Insights | The Engine",
-  description: "Discover top hiring companies, salary trends, and market insights.",
-};
+export default function CustomInternshipsPage() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [userSkills, setUserSkills] = useState([]);
+  const [matchedInternships, setMatchedInternships] = useState([]);
 
-// ⚡ MOCK DATA: Isko baad me API se replace kar denge
-const TOP_COMPANIES = [
-  { id: 1, name: "Stripe", industry: "FinTech", jobs: 142, remote: "80%", color: "bg-indigo-50 text-indigo-600", border: "border-indigo-100", skills: ["React", "Ruby", "AWS"] },
-  { id: 2, name: "Vercel", industry: "Cloud Infrastructure", jobs: 85, remote: "100%", color: "bg-slate-900 text-white", border: "border-slate-800", skills: ["Next.js", "TypeScript", "Rust"] },
-  { id: 3, name: "Notion", industry: "Productivity SaaS", jobs: 56, remote: "60%", color: "bg-orange-50 text-orange-600", border: "border-orange-100", skills: ["React", "Node.js", "PostgreSQL"] },
-  { id: 4, name: "OpenAI", industry: "Artificial Intelligence", jobs: 210, remote: "40%", color: "bg-emerald-50 text-emerald-600", border: "border-emerald-100", skills: ["Python", "PyTorch", "C++"] },
-];
+  useEffect(() => {
+    async function fetchCustomData() {
+      try {
+        // 1. Session Check
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) { 
+          router.push("/login"); 
+          return; 
+        }
 
-export default function CompanyInsightsPage() {
-  return (
-    <>     
-      {/* ⚡ transform-gpu for smooth rendering */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 w-full relative transform-gpu">
+        // 2. Fetch User Skills from profiles table
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("skills")
+          .eq("id", session.user.id)
+          .single();
+
+        const rawSkills = profile?.skills || [];
+        const skillsUpperCase = rawSkills.map(s => s.trim().toUpperCase());
+        setUserSkills(skillsUpperCase);
+
+        // 3. Fetch Data from API Route
+        const response = await fetch('/api/internships');
+        const result = await response.json();
         
-        {/* Background Glow */}
-        <div className="absolute top-0 left-1/2 transform -translate-x-1/2 w-full max-w-3xl h-[500px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none -z-10 will-change-transform"></div>
+        if (!response.ok) {
+          throw new Error(result.error || "Failed to fetch internships from API");
+        }
 
-        {/* --- 1. HERO SECTION --- */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-100 text-blue-600 font-bold text-xs uppercase tracking-wider mb-6">
-            Market Intelligence
-          </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight mb-6">
-            Inside the <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-              Top Tech Employers.
+        const list = result.internships || [];
+
+        // 4. Matchmaking Logic
+        const matches = list.filter((job) => {
+          let reqs = job.required_skills;
+          
+          if (!reqs) return false;
+          if (typeof reqs === 'string') {
+            reqs = reqs.split(',');
+          }
+
+          return reqs.some((r) => {
+            const cleanReq = typeof r === 'string' ? r.trim().toUpperCase() : '';
+            return skillsUpperCase.includes(cleanReq);
+          });
+        });
+
+        setMatchedInternships(matches);
+      } catch (err) {
+        console.error("Error:", err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCustomData();
+  }, [router]);
+
+  const handleSettingsNavigation = async (e) => {
+    e.preventDefault();
+    const { data: { session } } = await supabase.auth.getSession();
+    
+    if (!session) {
+      router.push("/login"); 
+    } else {
+      router.push("/Settings"); 
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="w-6 h-6 border-2 border-slate-900 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        {/* Header */}
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-700 font-bold text-[11px] uppercase tracking-wider mb-3">
+              ⚡ Custom Matcher • Skill Based
             </span>
-          </h1>
-          <p className="text-lg text-slate-500 font-medium leading-relaxed">
-            Data-driven insights into who is hiring, what tech stacks they use, and where the market is moving. Updated in real-time.
-          </p>
+            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              Custom & verified <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">Internships</span>
+            </h1>
+            <p className="mt-1 text-sm text-slate-500 font-medium">
+              Showing {matchedInternships.length} opportunities filtered precisely by your active tech stack.
+            </p>
+          </div>
+
+          <button 
+            onClick={handleSettingsNavigation}
+            className="px-5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 border border-slate-200 hover:bg-slate-200 transition shadow-sm active:scale-95 shrink-0 self-start sm:self-auto flex items-center gap-2 cursor-pointer"
+          >
+            ⚙️ Edit Skills
+          </button>
         </div>
 
-        {/* --- 2. MARKET STATS (Bento Box Style) --- */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16 max-w-5xl mx-auto">
-          <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
-            <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Total Companies Tracked</p>
-            <h3 className="text-4xl font-black text-slate-900">2,450+</h3>
-            <p className="text-sm font-medium text-emerald-600 mt-2 flex items-center gap-1">
-              <span className="text-lg leading-none">&uarr;</span> 12% this month
-            </p>
-          </div>
-          <div className="bg-slate-900 rounded-3xl p-8 border border-slate-800 shadow-md relative overflow-hidden">
-            <div className="absolute -right-4 -top-4 w-24 h-24 bg-indigo-500/30 blur-[30px] rounded-full pointer-events-none"></div>
-            <p className="text-sm font-bold text-slate-400 uppercase tracking-wider mb-2">Remote Opportunities</p>
-            <h3 className="text-4xl font-black text-white">45%</h3>
-            <p className="text-sm font-medium text-indigo-400 mt-2">
-              Of all new tech roles are fully remote
-            </p>
-          </div>
-          <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
-            <p className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-2">Top Tech Stack</p>
-            <h3 className="text-3xl font-black text-slate-900">React & Node</h3>
-            <p className="text-sm font-medium text-blue-600 mt-2">
-              Found in 68% of frontend requirements
-            </p>
-          </div>
+        {/* Active Skills Bar */}
+        <div className="mb-8 flex items-center flex-wrap gap-2 bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-2">Your Skills:</span>
+          {userSkills.length > 0 ? (
+            userSkills.map((s) => (
+              <span key={s} className="px-2.5 py-1 bg-white text-slate-700 text-xs font-bold rounded-md border border-slate-200 shadow-sm">
+                {s}
+              </span>
+            ))
+          ) : (
+            <span className="text-xs text-slate-400 italic font-medium">None added</span>
+          )}
         </div>
 
-        {/* --- 3. TOP HIRING COMPANIES GRID --- */}
-        <div className="max-w-5xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight">Actively Hiring Now</h2>
-            <Link href="/explore" className="text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors">
-              View all jobs &rarr;
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {TOP_COMPANIES.map((company) => (
-              <div key={company.id} className="bg-white rounded-[24px] p-6 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
-                
-                {/* Company Header */}
-                <div className="flex items-start justify-between mb-6">
-                  <div className="flex items-center gap-4">
-                    {/* Fake Logo Icon */}
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl border ${company.color} ${company.border}`}>
-                      {company.name.charAt(0)}
-                    </div>
-                    <div>
-                      <h3 className="text-xl font-bold text-slate-900 group-hover:text-blue-600 transition-colors">{company.name}</h3>
-                      <p className="text-sm font-medium text-slate-500">{company.industry}</p>
-                    </div>
+        {/* Results / Empty State */}
+        {matchedInternships.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {matchedInternships.map((job) => (
+              
+              /* 🌟 JOB CARD 🌟 */
+              <div 
+                key={job.id} 
+                className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-sky-300 transition-all flex flex-col justify-between"
+              >
+                <div>
+                  {/* Company & Date */}
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100 truncate max-w-[150px]">
+                      {job.company || "Verified Company"}
+                    </span>
+                    
+                    <span className="text-[11px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md shrink-0">
+                      {job.created_at ? new Date(job.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "New"}
+                    </span>
                   </div>
-                  <span className="bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-bold border border-slate-200">
-                    {company.jobs} Jobs
+
+                  {/* 🟢 Title (Clickable link directly to job.apply_link) */}
+                  <a 
+                    href={job.apply|| "#"} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="block group-hover:text-sky-600 transition-colors"
+                  >
+                    <h2 className="text-lg font-black text-slate-900 tracking-tight line-clamp-2 mb-2">
+                      {job.title}
+                    </h2>
+                  </a>
+
+                  {/* 🟢 Exact Location Field Binded Here */}
+                  <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mb-4">
+                    <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    {job.location || "Remote / Anywhere"}
+                  </p>
+                </div>
+
+                {/* Stipend & Apply Button */}
+                <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
+                  <span className="text-xs font-bold text-slate-700 truncate max-w-[140px]">
+                    {job.stipend || "Stipend Disclosed"}
                   </span>
+                  
+                  {/* 🟢 Apply Now Button Binded to job.apply_link */}
+                  <a
+                    href={job.apply || "#"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-600 transition shadow-sm shrink-0"
+                  >
+                    Apply &rarr;
+                  </a>
                 </div>
-
-                {/* Tags & Skills */}
-                <div className="pt-4 border-t border-slate-100">
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-sm font-bold text-slate-700">Top Skills Required:</span>
-                    <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">{company.remote} Remote</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    {company.skills.map((skill) => (
-                      <span key={skill} className="px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-600">
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
               </div>
+
             ))}
           </div>
-        </div>
+        ) : (
+          <div className="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200">
+            <p className="text-slate-600 font-semibold text-sm mb-4">
+              Go to setting and add skill
+            </p>
+            <button 
+              onClick={handleSettingsNavigation}
+              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm active:scale-95 inline-block cursor-pointer"
+            >
+              Go to Settings &rarr;
+            </button>
+          </div>
+        )}
 
-      </main>
-    </>
+      </div>
+    </div>
   );
 }

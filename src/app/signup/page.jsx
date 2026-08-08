@@ -6,8 +6,11 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
+import { useRouter } from "next/navigation"; // 👈 ADDED: Router import kiya
 
 export default function SignupPage() {
+  const router = useRouter(); // 👈 ADDED: Router initialize kiya
+  
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -27,17 +30,15 @@ export default function SignupPage() {
           data: {
             username: username, // Trigger isko automatically profile table me daal dega
           },
+          // 👈 ADDED: Supabase ko bataya ki mail click ke baad kahan jana hai
+          emailRedirectTo: `${window.location.origin}/auth/callback`, 
         },
       });
 
       if (error) throw error;
 
-      setMessage({ type: "success", text: "Account created! Taking you to dashboard..." });
-
-      // ⚡ HARD REDIRECT: Cache bypass karne ke liye
-      setTimeout(() => {
-        window.location.href = "/Settings";
-      }, 1500);
+      // 👈 MODIFIED: Direct user ko Verify Email page par bhej diya
+      router.push("/verify-email");
 
     } catch (error) {
       setMessage({ type: "error", text: error.message });

@@ -19,7 +19,7 @@ export default function Footer() {
               Explore Roles
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">All Open Jobs</Link></li>
+              <li><Link href="/Remote" prefetch={false} className="hover:text-sky-600 transition">All Open Jobs</Link></li>
               <li>
                 <Link href="/Remote" prefetch={false} className="hover:text-sky-600 transition inline-flex items-center gap-1.5">
                   Remote Only <span className="w-1.5 h-1.5 rounded-full bg-sky-500" />
@@ -35,10 +35,9 @@ export default function Footer() {
               Employers
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><Link href="/coming-soon" prefetch={false} className="text-sky-600 font-bold hover:underline">Post a Job &rarr;</Link></li>
+              <li><Link href="/post-job" prefetch={false} className="text-sky-600 font-bold hover:underline">Post a Job &rarr;</Link></li>
               <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Pricing & Plans</Link></li>
-              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Recruiter Portal</Link></li>
-              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Resume maker </Link></li>
+              {/* <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Resume maker </Link></li> */}
             </ul>
           </div>
 
@@ -48,8 +47,8 @@ export default function Footer() {
               Platform
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
-              <li><Link href="/" prefetch={false} className="hover:text-sky-600 transition">About skyflow_ui</Link></li>
-              <li><Link href="/comming-soon" prefetch={false} className="hover:text-sky-600 transition">Developer API</Link></li>
+              <li><Link href="/About" prefetch={false} className="hover:text-sky-600 transition">About skyflow_ui</Link></li>
+              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Developer API</Link></li>
               <li><Link href="/privacy" prefetch={false} className="hover:text-sky-600 transition">Privacy Policy</Link></li>
               <li><Link href="/Terms" prefetch={false} className="hover:text-sky-600 transition">Terms of Service</Link></li>
             </ul>

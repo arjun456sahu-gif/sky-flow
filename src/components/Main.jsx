@@ -26,7 +26,7 @@ export default function HomePage() {
           </div>
           
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 tracking-tight mb-8 leading-tight">
-            Stop searching for jobs. <br />
+            Stop searching for internship. <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
               Let the AI do it.
             </span>
@@ -47,7 +47,7 @@ export default function HomePage() {
               </svg>
             </Link>
             <Link 
-              href="/" 
+              href="/About" 
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center"
             >
               How it works

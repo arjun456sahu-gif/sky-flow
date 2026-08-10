@@ -102,7 +102,7 @@ export default function CustomInternshipsPage() {
               ⚡ Custom Matcher • Skill Based
             </span>
             <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-              Custom & verified <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">Internships</span>
+              Custom  <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">Internships</span>
             </h1>
             <p className="mt-1 text-sm text-slate-500 font-medium">
               Showing {matchedInternships.length} opportunities filtered precisely by your active tech stack.

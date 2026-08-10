@@ -1,11 +1,11 @@
-
 import Link from "next/link";
 
 // Job Aggregator ke updated links
 const links = [
   { name: 'Explore All Internship', href: '/explore' },
   { name: 'jobs', href: '/Remote'  },
-  { name: 'custom Internship', href: '/Insights'  },
+  // ⚡ SMART LANDING: Is link par click karne se pehle login pucha jayega, phir Insights par bhej diya jayega
+  { name: 'custom Internship', href: '/login?next=/Insights'  },
   { name: 'Onboarding time!', href: '/coming-soon'  },
 ];
 
@@ -57,7 +57,7 @@ export default function HeroSection() {
 
         <div className="mx-auto mt-10 max-w-2xl lg:mx-0 lg:max-w-none">
           
-          {/* 5. Colorful & Interactive Links with prefetch={false} to stop 404 errors */}
+          {/* 5. Colorful & Interactive Links */}
           <div className="grid grid-cols-1 gap-x-6 gap-y-3 text-base font-bold text-slate-700 sm:grid-cols-2 md:flex lg:gap-x-8">
             {links.map((link) => (
               <Link 

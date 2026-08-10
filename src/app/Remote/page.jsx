@@ -61,7 +61,7 @@ export default async function HomePage() {
             ⚡ Live API Feed • Auto-Refreshes Every 30 Mins
           </span>
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            Latest <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">Internships</span>
+            Latest <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-600">JOBS</span>
           </h1>
           <p className="mt-1 text-sm text-slate-500 font-medium">
             Showing the top {jobs.length} freshest internship opportunities fetched in real-time from API.

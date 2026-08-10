@@ -1,24 +1,25 @@
 
 
-
 // src/app/signup/page.jsx
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import Link from "next/link";
-import { useRouter } from "next/navigation"; 
+import { useRouter, useSearchParams } from "next/navigation"; 
 
-export default function SignupPage() {
+function SignupContent() {
   const router = useRouter(); 
+  const searchParams = useSearchParams();
+  
+  // ⚡ URL से पता लगाओ कि यूज़र को वापस कहाँ जाना है
+  const nextUrl = searchParams.get("next") || "/Settings";
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
-  
-  // 👈 ADDED: Password show/hide state
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSignup = async (e) => {
@@ -34,7 +35,8 @@ export default function SignupPage() {
           data: {
             username: username, 
           },
-          emailRedirectTo: `${window.location.origin}/auth/callback`, 
+          // ⚡ Callback URL में भी nextUrl जोड़ दो, ताकि ईमेल से वापस आते वक़्त याद रहे
+          emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextUrl)}`, 
         },
       });
 
@@ -55,7 +57,7 @@ export default function SignupPage() {
           Create your account
         </h2>
         <p className="mt-2 text-center text-sm text-slate-500 font-medium">
-          Or <Link href="/login" className="text-sky-600 hover:text-sky-500 hover:underline">sign in to your existing account</Link>
+          Or <Link href={`/login?next=${nextUrl}`} className="text-sky-600 hover:text-sky-500 hover:underline">sign in to your existing account</Link>
         </p>
       </div>
 
@@ -97,7 +99,6 @@ export default function SignupPage() {
               </div>
             </div>
 
-            {/* 👇 MODIFIED: Password Field with Show/Hide Toggle */}
             <div>
               <label className="block text-sm font-bold text-slate-700">Password</label>
               <div className="mt-2 relative flex items-center">
@@ -142,5 +143,13 @@ export default function SignupPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50 flex items-center justify-center">Loading...</div>}>
+      <SignupContent />
+    </Suspense>
   );
 }

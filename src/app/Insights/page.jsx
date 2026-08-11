@@ -1,6 +1,3 @@
-
-
-
 // src/app/custom-internships/page.jsx
 "use client";
 
@@ -8,6 +5,7 @@ import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import JobCard from "@/components/JobCard"; // 👈 ADDED: JobCard Import kiya
 
 export default function CustomInternshipsPage() {
   const router = useRouter();
@@ -131,78 +129,69 @@ export default function CustomInternshipsPage() {
           )}
         </div>
 
-        {/* Results / Empty State */}
+        {/* Results / Empty States Logic */}
         {matchedInternships.length > 0 ? (
+          /* ⚡ STATE 1: MATCHES FOUND (NOW USING <JobCard />) */
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {matchedInternships.map((job) => (
-              
-              /* 🌟 JOB CARD 🌟 */
-              <div 
-                key={job.id} 
-                className="bg-white border border-slate-200/80 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-sky-300 transition-all flex flex-col justify-between"
+            {matchedInternships.map((job) => {
+              // Yahan hum API ke data ko JobCard ke hisaab se set kar rahe hain
+              const mappedJob = {
+                id: job.id,
+                title: job.title,
+                company: job.company || "Verified Company",
+                location: job.location || "Remote / Anywhere",
+                salary: job.stipend || "Stipend Disclosed",
+                postedDate: job.created_at, // Date automatically format ho jayegi
+                applyUrl: job.apply || "#", // Apply URL jo popup trigger karega
+              };
+
+              return <JobCard key={job.id} job={mappedJob} />;
+            })}
+          </div>
+        ) : userSkills.length > 0 ? (
+          /* STATE 2: SKILLS EXIST, BUT NO MATCHES FOUND */
+          <div className="text-center py-20 px-4 bg-slate-50/50 rounded-3xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center">
+            <div className="w-20 h-20 bg-white rounded-full shadow-sm border border-slate-100 flex items-center justify-center mb-6">
+              <svg className="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 13a3 3 0 100-6 3 3 0 000 6z" />
+              </svg>
+            </div>
+            <h3 className="text-2xl font-black text-slate-900 tracking-tight mb-3">No perfect matches... yet!</h3>
+            <p className="text-slate-500 font-medium text-sm max-w-md mx-auto mb-8 leading-relaxed">
+              We couldn't find active roles requiring your exact current skills. Try adding broader technologies to your profile, or explore all open internships.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <Link 
+                href="/explore" 
+                className="px-6 py-3 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm active:scale-95 text-center"
               >
-                <div>
-                  {/* Company & Date */}
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100 truncate max-w-[150px]">
-                      {job.company || "Verified Company"}
-                    </span>
-                    
-                    <span className="text-[11px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-md shrink-0">
-                      {job.created_at ? new Date(job.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "New"}
-                    </span>
-                  </div>
-
-                  {/* 🟢 Title (Clickable link directly to job.apply_link) */}
-                  <a 
-                    href={job.apply|| "#"} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="block group-hover:text-sky-600 transition-colors"
-                  >
-                    <h2 className="text-lg font-black text-slate-900 tracking-tight line-clamp-2 mb-2">
-                      {job.title}
-                    </h2>
-                  </a>
-
-                  {/* 🟢 Exact Location Field Binded Here */}
-                  <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mb-4">
-                    <svg className="w-3.5 h-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    {job.location || "Remote / Anywhere"}
-                  </p>
-                </div>
-
-                {/* Stipend & Apply Button */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
-                  <span className="text-xs font-bold text-slate-700 truncate max-w-[140px]">
-                    {job.stipend || "Stipend Disclosed"}
-                  </span>
-                  
-                  {/* 🟢 Apply Now Button Binded to job.apply_link */}
-                  <a
-                    href={job.apply || "#"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-600 transition shadow-sm shrink-0"
-                  >
-                    Apply &rarr;
-                  </a>
-                </div>
-              </div>
-
-            ))}
+                Explore All Roles
+              </Link>
+              <button 
+                onClick={handleSettingsNavigation}
+                className="px-6 py-3 rounded-xl text-sm font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition shadow-sm active:scale-95"
+              >
+                Update Skills
+              </button>
+            </div>
           </div>
         ) : (
+          /* STATE 3: NO SKILLS ADDED AT ALL */
           <div className="text-center py-16 bg-slate-50 rounded-3xl border border-slate-200">
-            <p className="text-slate-600 font-semibold text-sm mb-4">
-              Go to setting and add skill
+            <div className="w-16 h-16 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-black text-slate-900 mb-2">Setup Your Profile</h3>
+            <p className="text-slate-500 font-medium text-sm mb-6 max-w-sm mx-auto">
+              Add your tech stack in settings to start getting personalized internship matches instantly.
             </p>
             <button 
               onClick={handleSettingsNavigation}
-              className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm active:scale-95 inline-block cursor-pointer"
+              className="px-6 py-3 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm active:scale-95 inline-block cursor-pointer"
             >
               Go to Settings &rarr;
             </button>

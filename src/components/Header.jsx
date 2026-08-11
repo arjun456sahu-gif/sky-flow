@@ -3,7 +3,7 @@ import Link from "next/link";
 // Job Aggregator ke updated links
 const links = [
   { name: 'Explore All Internship', href: '/explore' },
-  { name: 'jobs', href: '/Remote'  },
+  { name: 'Jobs', href: '/Remote'  },
   // ⚡ SMART LANDING: Is link par click karne se pehle login pucha jayega, phir Insights par bhej diya jayega
   { name: 'custom Internship', href: '/login?next=/Insights'  },
   { name: 'Onboarding time!', href: '/coming-soon'  },

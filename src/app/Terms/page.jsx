@@ -94,7 +94,7 @@ export default function TermsPage() {
                 href="/contact" 
                 className="px-5 py-2 rounded-xl text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors shrink-0"
               >
-                Contact Support
+                Web Support
               </Link>
             </div>
           </section>

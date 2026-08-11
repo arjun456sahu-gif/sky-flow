@@ -1,7 +1,5 @@
 
 
-
-
 // src/components/JobRow.jsx
 "use client";
 
@@ -17,7 +15,6 @@ export default React.memo(function JobRow({ title, query, index = 0 }) {
   const rowRef = useRef(null);
   const containerRef = useRef(null);
 
-  // Lazy Loading Trigger
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -33,7 +30,6 @@ export default React.memo(function JobRow({ title, query, index = 0 }) {
     return () => observer.disconnect();
   }, []);
 
-  // Data Fetching
   useEffect(() => {
     if (!shouldFetch) return;
 
@@ -84,7 +80,6 @@ export default React.memo(function JobRow({ title, query, index = 0 }) {
   return (
     <div ref={containerRef} className="mb-8 sm:mb-10 w-full max-w-full"> 
       
-      {/* Header Section */}
       <div className="flex items-end justify-between gap-3 mb-4 px-1 sm:px-0">
         <div className="flex-1">
           <h2 className="text-lg sm:text-2xl md:text-3xl font-black text-slate-900 leading-tight">
@@ -106,32 +101,36 @@ export default React.memo(function JobRow({ title, query, index = 0 }) {
         </div>
       </div>
 
-      {/* Cards Section */}
-      {loading ? (
-        <div className="flex gap-3 sm:gap-5 overflow-hidden py-2 w-full px-1 sm:px-0">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="w-[280px] sm:w-[300px] md:w-[340px] h-[180px] sm:h-[200px] bg-slate-100 animate-pulse rounded-2xl sm:rounded-3xl shrink-0" />
-          ))}
-        </div>
-      ) : jobs.length === 0 ? (
-        <div className="py-8 sm:py-10 text-center bg-slate-50 rounded-2xl sm:rounded-3xl border border-dashed border-slate-200 mx-1 sm:mx-0">
-          <p className="text-xs sm:text-sm font-semibold text-slate-400">
-            No active opportunities found.
-          </p>
-        </div>
-      ) : (
-        <div
-          ref={rowRef}
-          /* ⚡ touch-pan-x और overscroll-x-contain हटा दिया गया है ताकि वर्टिकल स्क्रॉल फ्री हो जाए */
-          className="flex gap-3 sm:gap-5 overflow-x-auto overflow-y-hidden scroll-smooth snap-x snap-mandatory pb-6 pt-2 w-full px-1 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden transform-gpu"
-        >
-          {jobs.map((job) => (
-            <div key={job.id} className="w-[280px] sm:w-[300px] md:w-[340px] shrink-0 snap-center sm:snap-start">
+      {/* ⚡ THE HYDRATION FIX: Tailwind classes used instead of <style jsx> ⚡ */}
+      <div
+        ref={rowRef}
+        className="flex gap-4 sm:gap-6 overflow-x-auto overflow-y-hidden pb-6 pt-2 px-1 sm:px-2 w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        style={{
+          WebkitOverflowScrolling: "touch", /* iOS Mobile Momentum */
+        }}
+      >
+        {loading ? (
+          [1, 2, 3, 4].map((n) => (
+            <div key={n} className="w-[280px] sm:w-[320px] md:w-[340px] h-[180px] sm:h-[200px] bg-slate-100 animate-pulse rounded-2xl sm:rounded-3xl shrink-0" />
+          ))
+        ) : jobs.length === 0 ? (
+          <div className="w-full shrink-0 py-8 sm:py-10 text-center bg-slate-50 rounded-2xl sm:rounded-3xl border border-dashed border-slate-200">
+            <p className="text-xs sm:text-sm font-semibold text-slate-400">
+              No active opportunities found.
+            </p>
+          </div>
+        ) : (
+          jobs.map((job) => (
+            <div 
+              key={job.id} 
+              className="w-[280px] sm:w-[320px] md:w-[340px] shrink-0"
+            >
               <JobCard job={job} />
             </div>
-          ))}
-        </div>
-      )}
+          ))
+        )}
+      </div>
+
     </div>
   );
 });

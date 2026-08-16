@@ -48,7 +48,7 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 font-medium text-slate-500">
               <li><Link href="/About" prefetch={false} className="hover:text-sky-600 transition">About skyflow_ui</Link></li>
-              <li><Link href="/coming-soon" prefetch={false} className="hover:text-sky-600 transition">Developer API</Link></li>
+              <li><Link href="mailto:arjun456sahu@gmail.com" prefetch={false} className="hover:text-sky-600 transition">Feedback</Link></li>
               <li><Link href="/privacy" prefetch={false} className="hover:text-sky-600 transition">Privacy Policy</Link></li>
               <li><Link href="/Terms" prefetch={false} className="hover:text-sky-600 transition">Terms of Service</Link></li>
             </ul>

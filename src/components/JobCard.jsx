@@ -30,7 +30,7 @@ const formatDate = (dateString) => {
     if (diffInDays < 30) return `${diffInDays}d ago`;
 
     return date.toLocaleDateString("en-IN", {
-      timeZone: "UTC", 
+      timeZone: "IST", 
       day: "2-digit",
       month: "short",
     });

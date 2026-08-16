@@ -10,12 +10,11 @@ import JobRow from "@/components/JobRow";
 
 export default function HomeLayout() {
   const categories = [
-    { title: "Trending in React & Web Dev", query: "React Web Developer" },
-    { title: "Fresh Python & AI Opportunities", query: "Python AI" },
-    { title: "Node.js & Backend Roles", query: "Node Backend" },
-    { title: "Data Science & Analytics", query: "Data Science Analytics" },
-    { title: "Cloud, DevOps & Full Stack", query: "DevOps Full Stack" },
-    { title: "Java & Software Engineering", query: "Java Software Engineer" }
+    { title: " React & Web Dev Internships", query: "React Web Developer" },
+    { title: "Python & AI Internships", query: "Python AI" },
+    { title: "Node.js & Backend Internships", query: "Data Science Analytics" },
+    { title: "Cloud, DevOps & Full Stack Internships", query: "DevOps Full Stack" },
+    { title: "Java & Software Engineering Internships", query: "Java Software Engineer" }
   ];
 
   return (

@@ -1,6 +1,8 @@
-
-
-export async function fetchAdzunaJobs({ query = "internship", location = "India", page = 1 }) {
+export async function fetchAdzunaJobs({
+  query = "software engineer",
+  location = "",
+  page = 1,
+}) {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
 
@@ -10,12 +12,17 @@ export async function fetchAdzunaJobs({ query = "internship", location = "India"
   }
 
   try {
-    // 1. URL me 'sort_by=date' aur 'results_per_page=20' joda hai taaki LATEST 20 jobs hi aayein
-    const url = `https://api.adzuna.com/v1/api/jobs/in/search/${page}?app_id=${appId}&app_key=${appKey}&what=${encodeURIComponent(query)}&where=${encodeURIComponent(location)}&results_per_page=20&sort_by=date`;
+    // ⚡ FIX 1: URL me '/in/' pehle se hai, toh 'where' ki zaroorat nahi hai (clean URL).
+    // ⚡ FIX 2: Default query ko neutral 'software engineer' rakha hai taaki confuse na ho.
+    let url = `https://api.adzuna.com/v1/api/jobs/in/search/${page}?app_id=${appId}&app_key=${appKey}&what=${encodeURIComponent(query)}&results_per_page=20&sort_by=date`;
 
-    // 2. Next.js ko bola hai ki is fetch ko har 1800 seconds (30 mins) me revalidate/refresh kare
+    // Agar location explicitly di gayi ho (jaise 'Bangalore' ya 'Mumbai'), tabhi 'where' add karo
+    if (location && location.toLowerCase() !== "india") {
+      url += `&where=${encodeURIComponent(location)}`;
+    }
+
     const response = await fetch(url, {
-      next: { revalidate: 1800 }, // 1800 seconds = 30 minutes
+      next: { revalidate: 1800 }, // 30 minutes caching (agar Next.js server components me use kar rahe ho)
     });
 
     if (!response.ok) {

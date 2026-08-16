@@ -2,25 +2,22 @@ import Link from "next/link";
 
 // Job Aggregator ke updated links
 const links = [
-  { name: 'Explore All Internship', href: '/explore' },
-  { name: 'Jobs', href: '/Remote'  },
-  // ⚡ SMART LANDING: Is link par click karne se pehle login pucha jayega, phir Insights par bhej diya jayega
+  { name: 'Jobs', href: '/explore' },
+  { name: 'Internship', href: '/Remote'  },
   { name: 'custom Internship', href: '/login?next=/Insights'  },
   { name: 'Onboarding time!', href: '/coming-soon'  },
 ];
 
-// Aggregator platform stats
+// Aggregator platform stats (Original look & feel restored)
 const stats = [
   { name: 'Active Job Listings', value: '50,000+' },
-  { name: 'Verified Tech Companies', value: '10+' },
   { name: 'New Roles Added Daily', value: '20+' },
-  { name: 'Remote Friendly Roles', value: '85%' },
 ];
 
 export default function HeroSection() {
   return (
     <div className="relative isolate overflow-hidden bg-white py-16 sm:py-24 lg:py-28 border-b border-sky-100/80">
-      
+
       {/* 1. Background Image with Colorful Bright Blend */}
       <img
         alt="Tech workspace and global collaboration"
@@ -43,20 +40,20 @@ export default function HeroSection() {
       </div>
 
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        
+
         {/* 4. Colorful Heading Section */}
         <div className="mx-auto max-w-3xl lg:mx-0">
           <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-6xl lg:text-7xl leading-tight">
             All Top Tech Intership, Accurated on <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-indigo-600 to-cyan-500">skyflow_ui</span>
           </h1>
-          
+
           <p className="mt-6 text-lg font-normal leading-relaxed text-slate-600 sm:text-xl/8">
             Stop switching between dozens of job boards. We track and aggregate verified open roles from LinkedIn, Wellfound, and top company career pages into one unified dashboard.
           </p>
         </div>
 
         <div className="mx-auto mt-10 max-w-2xl lg:mx-0 lg:max-w-none">
-          
+
           {/* 5. Colorful & Interactive Links */}
           <div className="grid grid-cols-1 gap-x-6 gap-y-3 text-base font-bold text-slate-700 sm:grid-cols-2 md:flex lg:gap-x-8">
             {links.map((link) => (
@@ -72,20 +69,18 @@ export default function HeroSection() {
             ))}
           </div>
 
-          {/* 6. Colorful & Responsive Stats Grid */}
-          <dl className="mt-14 grid grid-cols-1 gap-5 sm:mt-18 sm:grid-cols-2 lg:grid-cols-4 border-t border-sky-100 pt-10">
+          {/* 6. Original Styled Stats Cards (Inline flex so they take exact text width) */}
+          <div className="mt-14 flex flex-wrap gap-5 sm:mt-18 border-t border-sky-100 pt-10">
             {stats.map((stat, index) => {
               const colorClasses = [
                 "from-sky-500 to-blue-600 border-sky-200",
                 "from-indigo-500 to-purple-600 border-indigo-200",
-                "from-cyan-500 to-teal-600 border-cyan-200",
-                "from-blue-600 to-indigo-700 border-blue-200",
-              ][index % 4];
+              ][index % 2];
 
               return (
                 <div 
                   key={stat.name} 
-                  className="flex flex-col-reverse gap-1 bg-gradient-to-b from-white to-sky-50/40 p-5 rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
+                  className="flex flex-col-reverse gap-1 bg-gradient-to-b from-white to-sky-50/40 px-6 py-5 rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 min-w-[260px]"
                 >
                   <dt className="text-sm font-semibold text-slate-600">{stat.name}</dt>
                   <dd className={`text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r ${colorClasses} sm:text-4xl`}>
@@ -94,7 +89,7 @@ export default function HeroSection() {
                 </div>
               );
             })}
-          </dl>
+          </div>
 
         </div>
       </div>

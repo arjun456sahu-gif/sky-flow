@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+
+# Local Scraper Files
+src/app/api/run-scraper/route.js 
+# Local Scraper Files
+src/app/proxy.js
+# (Ya jo bhi tumhari proxy.js ki location hai)

@@ -108,7 +108,7 @@ export default function Navbar() {
             <div className="h-px bg-slate-100 my-1.5 mx-2"></div> {/* Divider */}
 
             <Link
-              href="/profile"
+              href="/Settings"
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:text-sky-600 hover:bg-sky-50 transition-all"
             >

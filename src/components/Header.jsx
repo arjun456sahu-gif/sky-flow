@@ -1,98 +1,94 @@
-import Link from "next/link";
+// src/components/DynamicHero.jsx
+"use client";
 
-// Job Aggregator ke updated links
-const links = [
-  { name: 'Jobs', href: '/explore' },
-  { name: 'Internship', href: '/Remote'  },
-  { name: 'custom Internship', href: '/login?next=/Insights'  },
-  { name: 'Onboarding time!', href: '/coming-soon'  },
-];
+import { usePathname } from "next/navigation";
 
-// Aggregator platform stats (Original look & feel restored)
-const stats = [
-  { name: 'Active Job Listings', value: '50,000+' },
-  { name: 'New Roles Added Daily', value: '20+' },
-];
+export default function DynamicHero() {
+  const pathname = usePathname();
 
-export default function HeroSection() {
+  const pageData = {
+    "/": {
+      badge: "✨ Welcome to skyflow_ui",
+      title: "Find Your Dream Role Faster",
+      highlight: "Dream Role",
+      subtitle: "Aggregated, verified, and premium opportunities for freshers and professionals. Start your tech journey today.",
+      gradient: "from-sky-50 via-white to-white",
+      badgeColor: "text-sky-600 bg-sky-50 border-sky-100"
+    },
+    "/explore": {
+      badge: "🚀 0-Experience Needed",
+      title: "Explore Premium Internships",
+      highlight: "Internships",
+      subtitle: "Strictly verified, remote-first internships aggregated from top tech sources. Build your resume with real work.",
+      gradient: "from-blue-50 via-white to-white",
+      badgeColor: "text-blue-600 bg-blue-50 border-blue-100"
+    },
+    "/jobs": {
+      badge: "💼 Full-Time Roles",
+      title: "Discover Top Tech Jobs",
+      highlight: "Tech Jobs",
+      subtitle: "Handpicked full-time roles to accelerate your career growth. Filtered to remove the noise and bring you the best.",
+      gradient: "from-slate-100 via-white to-white",
+      badgeColor: "text-slate-600 bg-slate-100 border-slate-200"
+    },
+    "/profile": {
+      badge: "👤 Your Dashboard",
+      title: "Manage Your Profile",
+      highlight: "Profile",
+      subtitle: "Track your applications, saved jobs, and update your resume all in one place.",
+      gradient: "from-indigo-50 via-white to-white",
+      badgeColor: "text-indigo-600 bg-indigo-50 border-indigo-100"
+    }
+  };
+
+  const defaultData = {
+    badge: "Explore Jobs",
+    title: "Find Your Next Opportunity",
+    highlight: "Opportunity",
+    subtitle: "Browse through our curated list of tech roles.",
+    gradient: "from-slate-50 via-white to-white",
+    badgeColor: "text-slate-600 bg-slate-50 border-slate-100"
+  };
+
+  const current = pageData[pathname] || defaultData;
+  const titleParts = current.title.split(current.highlight);
+
   return (
-    <div className="relative isolate overflow-hidden bg-white py-16 sm:py-24 lg:py-28 border-b border-sky-100/80">
+    <section className={`relative overflow-hidden bg-gradient-to-b ${current.gradient} pt-12 pb-10 sm:pt-20 sm:pb-16 border-b border-slate-100`}>
+      
+      {/* Background Decoration */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-sky-400/10 blur-[100px] rounded-full pointer-events-none"></div>
 
-      {/* 1. Background Image with Colorful Bright Blend */}
-      <img
-        alt="Tech workspace and global collaboration"
-        src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2830&q=80"
-        className="absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-10 mix-blend-multiply"
-      />
-
-      {/* 2. Colorful Top Right Glowing Accent */}
-      <div
-        aria-hidden="true"
-        className="hidden sm:absolute sm:-top-10 sm:right-1/2 sm:-z-10 sm:mr-10 sm:block sm:transform-gpu sm:blur-3xl"
-      >
-        <div
-          style={{
-            clipPath:
-              'polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)',
-          }}
-          className="aspect-[1097/845] w-[68.5rem] bg-gradient-to-tr from-sky-400 via-indigo-400 to-cyan-300 opacity-40"
-        />
-      </div>
-
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
-
-        {/* 4. Colorful Heading Section */}
-        <div className="mx-auto max-w-3xl lg:mx-0">
-          <h1 className="text-4xl font-black tracking-tight text-slate-900 sm:text-6xl lg:text-7xl leading-tight">
-            All Top Tech Intership, Accurated on <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 via-indigo-600 to-cyan-500">skyflow_ui</span>
-          </h1>
-
-          <p className="mt-6 text-lg font-normal leading-relaxed text-slate-600 sm:text-xl/8">
-            Stop switching between dozens of job boards. We track and aggregate verified open roles from LinkedIn, Wellfound, and top company career pages into one unified dashboard.
-          </p>
+      {/* ⚡ FIX 1: Parent container ko flex-col aur items-center de diya taki mobile/desktop dono me sab center me rahe */}
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center">
+        
+        {/* ⚡ FIX 2: Badge (White Box) me 'w-fit' lagaya taki wo faile nahi, aur margin-bottom ko adjust kiya */}
+        <div className={`inline-flex w-fit items-center px-4 py-1.5 rounded-full border text-[13px] sm:text-sm font-bold mb-5 sm:mb-6 ${current.badgeColor} shadow-sm`}>
+          {current.badge}
         </div>
 
-        <div className="mx-auto mt-10 max-w-2xl lg:mx-0 lg:max-w-none">
+        {/* ⚡ FIX 3: Mobile ke liye text size aur line-height (gap) ko perfect kiya (leading-[1.15]) */}
+        <h1 className="text-[32px] sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.2] sm:leading-tight">
+          {titleParts.length > 1 ? (
+            <>
+              {titleParts[0]}
+              {/* Highlight word ke aas paas thoda gap (px-1) de diya */}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-600 px-1">
+                {current.highlight}
+              </span>
+              {titleParts[1]}
+            </>
+          ) : (
+            current.title
+          )}
+        </h1>
 
-          {/* 5. Colorful & Interactive Links */}
-          <div className="grid grid-cols-1 gap-x-6 gap-y-3 text-base font-bold text-slate-700 sm:grid-cols-2 md:flex lg:gap-x-8">
-            {links.map((link) => (
-              <Link 
-                key={link.name} 
-                href={link.href}
-                prefetch={false} 
-                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50/50 hover:bg-gradient-to-r hover:from-sky-500 hover:to-indigo-600 hover:text-white transition-all duration-300 group shadow-2xs hover:shadow-md border border-sky-100"
-              >
-                {link.name} 
-                <span aria-hidden="true" className="group-hover:translate-x-1 transition-transform duration-200 text-sky-500 group-hover:text-white font-black">&rarr;</span>
-              </Link>
-            ))}
-          </div>
+        {/* ⚡ FIX 4: Subtitle me mt-4 (margin-top) aur relaxed line height lagayi taki saans le sake */}
+        <p className="mt-4 sm:mt-6 text-[15px] sm:text-lg md:text-xl text-slate-500 font-medium max-w-2xl leading-relaxed">
+          {current.subtitle}
+        </p>
 
-          {/* 6. Original Styled Stats Cards (Inline flex so they take exact text width) */}
-          <div className="mt-14 flex flex-wrap gap-5 sm:mt-18 border-t border-sky-100 pt-10">
-            {stats.map((stat, index) => {
-              const colorClasses = [
-                "from-sky-500 to-blue-600 border-sky-200",
-                "from-indigo-500 to-purple-600 border-indigo-200",
-              ][index % 2];
-
-              return (
-                <div 
-                  key={stat.name} 
-                  className="flex flex-col-reverse gap-1 bg-gradient-to-b from-white to-sky-50/40 px-6 py-5 rounded-2xl border shadow-xs hover:shadow-lg transition-all duration-300 hover:-translate-y-1 min-w-[260px]"
-                >
-                  <dt className="text-sm font-semibold text-slate-600">{stat.name}</dt>
-                  <dd className={`text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r ${colorClasses} sm:text-4xl`}>
-                    {stat.value}
-                  </dd>
-                </div>
-              );
-            })}
-          </div>
-
-        </div>
       </div>
-    </div>
+    </section>
   );
 }

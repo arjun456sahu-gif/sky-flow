@@ -1,6 +1,8 @@
 // src/app/settings/page.jsx
 "use client";
 
+import Header from "@/components/Header";
+
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
@@ -169,6 +171,8 @@ export default function SettingsPage() {
 
   // --- UI RENDER ---
   return (
+    <>
+    <Header/>
     <div className="min-h-screen bg-slate-50/60 py-12 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-8">
         
@@ -309,5 +313,6 @@ export default function SettingsPage() {
 
       </div>
     </div>
+    </>
   );
 }

@@ -6,6 +6,7 @@
 
 import React from "react";
 import JobRow from "@/components/JobRow";
+import Header from "@/components/Header";
 // import Ats from "@/components/Ats"; // ⚡ FIXED: Removed double semicolon
 
 export default function HomeLayout() {
@@ -20,6 +21,7 @@ export default function HomeLayout() {
   return (
     <>
       {/* <Ats /> */}
+      <Header/>
       
       <main className="w-full overflow-x-hidden overscroll-x-none block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">

@@ -38,7 +38,16 @@ export default function DynamicHero() {
       subtitle: "Track your applications, saved jobs, and update your resume all in one place.",
       gradient: "from-indigo-50 via-white to-white",
       badgeColor: "text-indigo-600 bg-indigo-50 border-indigo-100"
-    }
+    },
+    "/About": {
+      badge: "� About Us",
+      title: "Learn More About Our Mission",
+      highlight: "Mission",
+      subtitle: "Discover the story behind skyflow_ui and how we're revolutionizing the way professionals find their next career step.",
+      gradient: "from-green-50 via-white to-white",
+      badgeColor: "text-indigo-600 bg-indigo-50 border-indigo-100"
+    },
+
   };
 
   const defaultData = {

@@ -31,7 +31,7 @@ export default function DynamicHero() {
       gradient: "from-slate-100 via-white to-white",
       badgeColor: "text-slate-600 bg-slate-100 border-slate-200"
     },
-    "/profile": {
+    "/Settings": {
       badge: "👤 Your Dashboard",
       title: "Manage Your Profile",
       highlight: "Profile",

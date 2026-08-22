@@ -44,13 +44,9 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 text-[12px] sm:text-[15px] font-medium text-slate-500">
               <li><Link href="/explore" className="hover:text-sky-600 hover:translate-x-1 inline-block transition-all duration-200">Internships</Link></li>
-              <li><Link href="/jobs" className="hover:text-sky-600 hover:translate-x-1 inline-block transition-all duration-200">Tech Jobs</Link></li>
-              <li>
-                <Link href="/jobs" className="hover:text-sky-600 hover:translate-x-1 inline-flex items-center gap-1.5 transition-all duration-200">
-                  Remote <span className="hidden sm:inline">Only</span> <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse" />
-                </Link>
-              </li>
-              <li><Link href="/profile" className="hover:text-sky-600 hover:translate-x-1 inline-block transition-all duration-200">Profile</Link></li>
+              <li><Link href="/Remote" className="hover:text-sky-600 hover:translate-x-1 inline-block transition-all duration-200"> Jobs</Link></li>
+          
+              <li><Link href="/Settings" className="hover:text-sky-600 hover:translate-x-1 inline-block transition-all duration-200">Profile</Link></li>
             </ul>
           </div>
 

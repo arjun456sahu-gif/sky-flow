@@ -12,7 +12,7 @@ export function proxy(request) {
   const protectedPaths =[
     '/explore', 
     '/Insights',
-    '/contact',
+    // '/contact',
     '/About',
     '/login',
     '/signup',

@@ -1,11 +1,8 @@
-
-
 // src/app/post-job/page.jsx
 "use client";
 
 import React, { useState } from "react";
 import Link from "next/link";
-// अपने supabase client का सही पाथ यहाँ डालें
 import { supabase } from "@/lib/supabase"; 
 
 export default function PostJobPage() {
@@ -13,7 +10,9 @@ export default function PostJobPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // States
+  const [category, setCategory] = useState("internship"); 
   const [companyType, setCompanyType] = useState("startup"); 
+  
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   
@@ -24,7 +23,7 @@ export default function PostJobPage() {
   const [description, setDescription] = useState("");
   const [wordCount, setWordCount] = useState(0);
 
-  // Logic
+  // Email Validation
   const freeEmailDomains = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com"];
   
   const validateEmail = (mail, type) => {
@@ -33,9 +32,14 @@ export default function PostJobPage() {
     if (type === "corporate") {
       const isFreeEmail = freeEmailDomains.some(domain => mail.toLowerCase().endsWith(`@${domain}`));
       if (isFreeEmail && mail.includes("@")) {
-        setEmailError("Corporate accounts require a valid work email (e.g., name@company.com).");
+        setEmailError("Corporate accounts require a valid work email (e.g. hr@company.com).");
       }
     }
+  };
+
+  const handleCompanyTypeChange = (type) => {
+    setCompanyType(type);
+    validateEmail(email, type);
   };
 
   const handleDescriptionChange = (e) => {
@@ -47,31 +51,31 @@ export default function PostJobPage() {
     }
   };
 
+  // Submit Logic
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (companyType === "corporate" && emailError) return;
     setIsSubmitting(true);
 
-    // फॉर्म से डायरेक्ट डेटा उठाना
     const formData = new FormData(e.target);
-    
+    const finalStipend = paymentType === "paid" ? `${currency}${amount}` : "Unpaid";
+    const loc = formData.get("location").trim();
+
     const payload = {
       company_name: formData.get("companyName"),
+      position: formData.get("position"),
       company_type: companyType,
       contact_email: email,
-      role_title: formData.get("roleTitle"),
-      required_skills: formData.get("requiredSkills"),
+      location: loc === "" ? "Remote" : loc,
       short_description: description,
-      payment_type: paymentType,
-      currency: paymentType === "paid" ? currency : null,
-      amount: paymentType === "paid" ? amount : null,
-      status: 'pending' // डिफ़ॉल्ट स्टेटस
+      stipend: finalStipend,
+      apply_url: formData.get("applyUrl"),
+      is_verified: false 
     };
 
-    // Supabase में डेटा इंसर्ट करना
-    const { error } = await supabase
-      .from('verifyjob')
-      .insert([payload]);
+    const tableName = category === "job" ? "vjob" : "vinternship";
+
+    const { error } = await supabase.from(tableName).insert([payload]);
 
     setIsSubmitting(false);
 
@@ -89,77 +93,84 @@ export default function PostJobPage() {
     setDescription("");
     setWordCount(0);
     setEmail("");
+    setCategory("internship");
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 selection:bg-indigo-100 selection:text-indigo-900">
-      <div className="max-w-3xl w-full">
+    <div className="min-h-screen relative flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 bg-[#F0F2F5] selection:bg-slate-300 font-sans overflow-hidden">
+      
+      {/* 🌟 SUBTLE PEARL LIGHTING BEHIND THE GLASS */}
+      <div className="absolute inset-0 z-0 pointer-events-none flex justify-center items-center">
+        <div className="absolute w-[600px] h-[600px] bg-white rounded-full filter blur-[80px] opacity-100"></div>
+        <div className="absolute top-10 left-20 w-[400px] h-[400px] bg-slate-200/50 rounded-full filter blur-[90px] opacity-60"></div>
+      </div>
+
+      <div className="max-w-3xl w-full z-10 relative">
         
         {!isSubmitted && (
           <div className="text-center mb-10">
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mb-3">
+            <h1 className="text-3xl sm:text-4xl font-black text-[#1A1A1A] tracking-tight mb-3">
               Post an Opportunity
             </h1>
             <p className="text-slate-500 font-medium text-lg">
-              Connect with India's top 1% pre-verified engineering talent.
+              Connect with India's top verified engineering talent.
             </p>
           </div>
         )}
 
-        <div className="bg-white rounded-[2rem] p-8 sm:p-12 border border-slate-200/60 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] relative overflow-hidden">
+        {/* 📱 THE OPPO FROSTED WHITE GLASS BACKCOVER */}
+        <div className="bg-white/40 backdrop-blur-[40px] rounded-[2.5rem] p-8 sm:p-14 border-[1.5px] border-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.06)] relative overflow-hidden">
           
+          {/* Inner Light Reflection (Gives physical 3D thickness to the glass) */}
+          <div className="absolute inset-0 rounded-[2.5rem] pointer-events-none shadow-[inset_0_1px_2px_rgba(255,255,255,0.9)]"></div>
+
           {isSubmitted ? (
             /* 🚀 SUCCESS STATE */
-            <div className="flex flex-col items-center text-center animate-fade-in-up py-6">
-              <div className="w-20 h-20 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mb-6 shadow-sm border border-emerald-100">
+            <div className="flex flex-col items-center text-center animate-fade-in-up py-4 relative z-10">
+              <div className="w-20 h-20 bg-white/60 backdrop-blur-md text-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-[0_4px_20px_rgba(0,0,0,0.04)] border border-white">
                 <svg className="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
 
-              <h2 className="text-3xl font-black text-slate-900 mb-3 tracking-tight">Post Submitted Successfully</h2>
+              <h2 className="text-3xl font-black text-[#1A1A1A] mb-3 tracking-tight">Post Submitted Successfully</h2>
               <p className="text-slate-500 font-medium text-lg max-w-md mx-auto mb-10 leading-relaxed">
                 Your opportunity is currently under manual review. To maintain platform quality, we verify all listings before they go live.
               </p>
 
-              <div className="w-full max-w-md bg-slate-50 border border-slate-200/80 rounded-2xl p-6 text-left mb-8 shadow-sm">
-                <h4 className="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="w-full max-w-md bg-white/50 backdrop-blur-md border border-white rounded-2xl p-6 text-left mb-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)] shadow-inner">
+                <h4 className="text-sm font-bold text-[#1A1A1A] mb-4 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                   What happens next?
                 </h4>
                 <ul className="space-y-3 text-sm text-slate-600 font-medium">
                   <li className="flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-full bg-white text-emerald-500 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
                     </div>
-                    Your post will be live on the platform within the next 24 hours.
+                    Your post will be live on the platform within 24 hours.
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <div className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-5 h-5 rounded-full bg-white text-emerald-500 flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                       <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>
                     </div>
-                    Pre-verified candidates will start applying directly to your provided link.
+                    Verified candidates will start applying directly to your link.
                   </li>
                 </ul>
-              </div>
-
-              <div className="text-sm text-slate-500 font-medium mb-10">
-                Need to make changes or have queries? Reach out at <br className="sm:hidden" />
-                <a href="mailto:arjun@skyflowui.com" className="font-bold text-indigo-600 hover:text-indigo-700 underline decoration-indigo-200 hover:decoration-indigo-600 transition-all">arjun@skyflowui.com</a>
               </div>
 
               <div className="flex flex-col sm:flex-row gap-4 w-full max-w-md">
                 <button 
                   onClick={handlePostAnother}
-                  className="w-full sm:flex-1 py-3.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold rounded-xl transition-all active:scale-95 shadow-sm"
+                  className="w-full sm:flex-1 py-3.5 bg-white/60 backdrop-blur-md border border-white hover:bg-white text-slate-600 font-bold rounded-xl transition-all shadow-sm"
                 >
-                  Post Another Role
+                  Post Another
                 </button>
                 <Link 
                   href="/"
-                  className="w-full sm:flex-1 flex justify-center items-center py-3.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-all active:scale-95 shadow-lg shadow-slate-900/10"
+                  className="w-full sm:flex-1 flex justify-center items-center py-3.5 bg-[#1A1A1A] hover:bg-black text-white font-bold rounded-xl transition-all shadow-[0_8px_20px_rgba(0,0,0,0.1)]"
                 >
                   Back to Home
                 </Link>
@@ -167,155 +178,114 @@ export default function PostJobPage() {
             </div>
           ) : (
             
-            /* 📝 THE FORM */
-            <form onSubmit={handleSubmit} className="space-y-10">
+            /* 📝 THE CUT-OUT FROSTED FORM */
+            <form onSubmit={handleSubmit} className="space-y-8 relative z-10">
               
-              <div className="space-y-6">
-                <div className="flex items-center gap-3 border-b border-slate-100 pb-2">
-                  <span className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold">1</span>
-                  <h3 className="text-lg font-bold text-slate-900">Company Details</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                <div>
+                  <label className="block text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider text-[11px]">Company Type</label>
+                  <div className="flex p-1 bg-white/50 backdrop-blur-md rounded-xl border border-white shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
+                    <button type="button" onClick={() => handleCompanyTypeChange("startup")} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${companyType === 'startup' ? 'bg-white text-[#1A1A1A] shadow-sm border border-white' : 'text-slate-500 hover:text-slate-700'}`}>Startup</button>
+                    <button type="button" onClick={() => handleCompanyTypeChange("corporate")} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${companyType === 'corporate' ? 'bg-white text-[#1A1A1A] shadow-sm border border-white' : 'text-slate-500 hover:text-slate-700'}`}>Corporate</button>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider text-[11px]">Role Type</label>
+                  <div className="flex p-1 bg-white/50 backdrop-blur-md rounded-xl border border-white shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
+                    <button type="button" onClick={() => setCategory("internship")} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${category === 'internship' ? 'bg-white text-[#1A1A1A] shadow-sm border border-white' : 'text-slate-500 hover:text-slate-700'}`}>Internship</button>
+                    <button type="button" onClick={() => setCategory("job")} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${category === 'job' ? 'bg-white text-[#1A1A1A] shadow-sm border border-white' : 'text-slate-500 hover:text-slate-700'}`}>Job</button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-6 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Company Name</label>
+                    <input name="companyName" type="text" required placeholder="e.g. Acme Corp" className="w-full px-5 py-3.5 rounded-2xl outline-none transition-all text-[#1A1A1A] bg-white/60 backdrop-blur-md border border-white/80 focus:bg-white focus:border-slate-300 placeholder-slate-400 font-medium focus:ring-4 focus:ring-slate-100 shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)]" />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Contact Email</label>
+                    <input 
+                      type="email" required value={email} onChange={(e) => validateEmail(e.target.value, companyType)} 
+                      placeholder={companyType === 'startup' ? "founder@startup.com" : "hr@company.com"} 
+                      className={`w-full px-5 py-3.5 rounded-2xl outline-none transition-all text-[#1A1A1A] font-medium placeholder-slate-400 focus:ring-4 focus:bg-white shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)] ${emailError ? 'bg-red-50/70 border border-red-200 focus:border-red-300 focus:ring-red-50' : 'bg-white/60 backdrop-blur-md border border-white/80 focus:border-slate-300 focus:ring-slate-100'}`} 
+                    />
+                    {emailError && <p className="text-red-500 text-xs mt-2 font-semibold">{emailError}</p>}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">Company Name *</label>
-                    <input name="companyName" type="text" required placeholder="e.g. Acme Corp" className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white placeholder-slate-400 font-medium" />
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Position Title</label>
+                    <input name="position" type="text" required placeholder={category === 'internship' ? "e.g. Frontend Intern" : "e.g. Senior Developer"} className="w-full px-5 py-3.5 rounded-2xl outline-none transition-all text-[#1A1A1A] bg-white/60 backdrop-blur-md border border-white/80 focus:bg-white focus:border-slate-300 placeholder-slate-400 font-medium focus:ring-4 focus:ring-slate-100 shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)]" />
                   </div>
-                  
                   <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">Company Type *</label>
-                    <div className="flex p-1.5 bg-slate-100 rounded-2xl">
-                      <button type="button" onClick={() => { setCompanyType("startup"); validateEmail(email, "startup"); }} className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${companyType === 'startup' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                        Startup
-                      </button>
-                      <button type="button" onClick={() => { setCompanyType("corporate"); validateEmail(email, "corporate"); }} className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${companyType === 'corporate' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                        Corporate
-                      </button>
-                    </div>
+                    <label className="block text-sm font-bold text-slate-700 mb-2">Location</label>
+                    <input name="location" type="text" placeholder="e.g. Bangalore (Leave blank for Remote)" className="w-full px-5 py-3.5 rounded-2xl outline-none transition-all text-[#1A1A1A] bg-white/60 backdrop-blur-md border border-white/80 focus:bg-white focus:border-slate-300 placeholder-slate-400 font-medium focus:ring-4 focus:ring-slate-100 shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)]" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">Contact Email *</label>
-                  <input 
-                    type="email" 
-                    required 
-                    value={email}
-                    onChange={(e) => validateEmail(e.target.value, companyType)}
-                    placeholder={companyType === 'startup' ? "founder@gmail.com or hello@startup.com" : "hr@company.com"}
-                    className={`w-full px-5 py-3.5 rounded-2xl border outline-none transition-all text-slate-700 font-medium placeholder-slate-400 ${emailError ? 'border-red-400 bg-red-50 focus:ring-4 focus:ring-red-500/10' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 focus:bg-white'}`}
-                  />
-                  {emailError && <p className="text-red-500 text-sm mt-2 font-medium flex items-center gap-1.5"><svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>{emailError}</p>}
-                </div>
-              </div>
-
-              <div className="space-y-6 pt-4">
-                <div className="flex items-center gap-3 border-b border-slate-100 pb-2">
-                  <span className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold">2</span>
-                  <h3 className="text-lg font-bold text-slate-900">Role Information</h3>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">Role Title *</label>
-                    <input name="roleTitle" type="text" required placeholder="e.g. Frontend Engineer" className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white placeholder-slate-400 font-medium" />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">Required Skills *</label>
-                    <input name="requiredSkills" type="text" required placeholder="e.g. React, Next.js, Node" className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white placeholder-slate-400 font-medium" />
-                  </div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Apply URL</label>
+                  <input name="applyUrl" type="url" required placeholder="https://..." className="w-full px-5 py-3.5 rounded-2xl outline-none transition-all text-[#1A1A1A] bg-white/60 backdrop-blur-md border border-white/80 focus:bg-white focus:border-slate-300 placeholder-slate-400 font-medium focus:ring-4 focus:ring-slate-100 shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)]" />
                 </div>
 
                 <div>
                   <div className="flex justify-between items-end mb-2">
-                    <label className="block text-sm font-semibold text-slate-700">Short Description *</label>
-                    <span className={`text-xs font-bold px-2 py-1 rounded-md ${wordCount >= 150 ? 'bg-red-50 text-red-600' : 'bg-slate-100 text-slate-500'}`}>
-                      {wordCount} / 150 words
-                    </span>
+                    <label className="block text-sm font-bold text-slate-700">Short Description</label>
+                    <span className={`text-xs font-bold px-2 py-1 rounded-md ${wordCount >= 150 ? 'bg-red-50 text-red-500' : 'text-slate-400'}`}>{wordCount} / 150 words</span>
                   </div>
-                  <textarea 
-                    rows="3" 
-                    required
-                    value={description}
-                    onChange={handleDescriptionChange}
-                    placeholder="Briefly describe the responsibilities..."
-                    className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all text-slate-700 bg-slate-50/50 hover:bg-slate-50 focus:bg-white placeholder-slate-400 font-medium resize-none"
-                  ></textarea>
+                  <textarea rows="3" required value={description} onChange={handleDescriptionChange} placeholder="What will they be doing?" className="w-full px-5 py-3.5 rounded-2xl outline-none transition-all text-[#1A1A1A] bg-white/60 backdrop-blur-md border border-white/80 focus:bg-white focus:border-slate-300 placeholder-slate-400 font-medium resize-none focus:ring-4 focus:ring-slate-100 shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)]"></textarea>
                 </div>
               </div>
 
-              <div className="space-y-6 pt-4">
-                <div className="flex items-center gap-3 border-b border-slate-100 pb-2">
-                  <span className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 font-bold">3</span>
-                  <h3 className="text-lg font-bold text-slate-900">Compensation</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start pt-2">
+                <div>
+                  <label className="block text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider text-[11px]">Compensation</label>
+                  <div className="flex p-1 bg-white/50 backdrop-blur-md rounded-xl border border-white shadow-[inset_0_2px_4px_rgba(0,0,0,0.02)]">
+                    <button type="button" onClick={() => setPaymentType("paid")} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${paymentType === 'paid' ? 'bg-white text-[#1A1A1A] shadow-sm border border-white' : 'text-slate-500 hover:text-slate-700'}`}>Paid</button>
+                    <button type="button" onClick={() => setPaymentType("unpaid")} className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${paymentType === 'unpaid' ? 'bg-white text-[#1A1A1A] shadow-sm border border-white' : 'text-slate-500 hover:text-slate-700'}`}>Unpaid / Equity</button>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-                  <div>
-                    <label className="block text-sm font-semibold text-slate-700 mb-2">Payment Type *</label>
-                    <div className="flex p-1.5 bg-slate-100 rounded-2xl">
-                      <button type="button" onClick={() => setPaymentType("paid")} className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${paymentType === 'paid' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                        Paid Role
-                      </button>
-                      <button type="button" onClick={() => setPaymentType("unpaid")} className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-all duration-200 ${paymentType === 'unpaid' ? 'bg-white text-orange-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}>
-                        Unpaid / Equity
-                      </button>
+                {paymentType === "paid" && (
+                  <div className="animate-fade-in-up">
+                    <label className="block text-sm font-bold text-slate-500 mb-3 uppercase tracking-wider text-[11px] opacity-0">Amount</label>
+                    <div className="flex bg-white/60 backdrop-blur-md border border-white/80 rounded-2xl overflow-hidden transition-all focus-within:bg-white focus-within:border-slate-300 focus-within:ring-4 focus-within:ring-slate-100 shadow-[inset_0_2px_5px_rgba(0,0,0,0.01)]">
+                      <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="bg-transparent border-r border-white/80 px-4 py-3.5 text-slate-600 font-bold outline-none cursor-pointer focus:bg-white">
+                        <option value="₹">₹</option>
+                        <option value="$">$</option>
+                      </select>
+                      <input type="text" required={paymentType === "paid"} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 25000" className="w-full px-4 py-3.5 outline-none text-[#1A1A1A] font-semibold bg-transparent placeholder-slate-400" />
                     </div>
                   </div>
-
-                  {paymentType === "paid" && (
-                    <div className="animate-fade-in-up">
-                      <label className="block text-sm font-semibold text-slate-700 mb-2">Monthly Amount *</label>
-                      <div className="flex bg-slate-50/50 border border-slate-200 rounded-2xl overflow-hidden focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all focus-within:bg-white">
-                        <select 
-                          value={currency}
-                          onChange={(e) => setCurrency(e.target.value)}
-                          className="bg-transparent border-r border-slate-200 px-4 py-3.5 text-slate-700 font-bold outline-none cursor-pointer"
-                        >
-                          <option value="₹">₹ INR</option>
-                          <option value="$">$ USD</option>
-                        </select>
-                        <input 
-                          type="number" 
-                          required={paymentType === "paid"}
-                          value={amount}
-                          onChange={(e) => setAmount(e.target.value)}
-                          placeholder="25000"
-                          min="0"
-                          className="w-full px-4 py-3.5 outline-none text-slate-900 font-semibold bg-transparent placeholder-slate-400"
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
 
+              {/* 📷 PREMIUM CAMERA MODULE BUTTON (MATTE ONYX) */}
               <div className="pt-6">
                 <button 
                   type="submit" 
                   disabled={isSubmitting || (companyType === "corporate" && emailError)}
-                  className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl shadow-[0_8px_20px_-6px_rgba(79,70,229,0.5)] transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center gap-2"
+                  className="w-full py-4 bg-[#18181B] hover:bg-[#27272A] text-white font-bold rounded-2xl shadow-[0_12px_24px_-8px_rgba(0,0,0,0.2)] transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex justify-center items-center gap-2 border border-[#333]"
                 >
                   {isSubmitting ? (
                     <>
-                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white/70" fill="none" viewBox="0 0 24 24">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                       </svg>
-                      Processing & Verifying...
+                      <span className="text-white/90">Processing & Verifying...</span>
                     </>
                   ) : (
                     "Submit Post for Verification"
                   )}
                 </button>
-                <p className="text-center text-xs text-slate-400 font-medium mt-5">
-                  Secure submission. Spam or unverified companies will be permanently banned.
-                </p>
               </div>
 
             </form>
           )}
-          
         </div>
       </div>
     </div>

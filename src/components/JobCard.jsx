@@ -1,70 +1,76 @@
-
-
-
-// src/components/JobCard.jsx
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { createPortal } from "react-dom"; // 👈 ADDED: Screen ke sabse upar popup dikhane ke liye
+import { createPortal } from "react-dom"; 
+import { useRouter } from "next/navigation"; 
+import { createClient } from "@supabase/supabase-js"; 
 
-// 🕒 FINAL PRO DATE FIX
+// ⚡ Client component ke bahar Supabase initialize kiya (Taki bar-bar load na ho)
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabase = (supabaseUrl && supabaseKey) ? createClient(supabaseUrl, supabaseKey) : null;
+
+// Date Formatter
 const formatDate = (dateString) => {
   if (!dateString) return "Today";
-  
-  const str = String(dateString).toLowerCase();
-  if (str === "today" || str === "just now") return "Today";
-  
   try {
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString; 
-
-    const now = new Date();
-    const diffInMs = now.getTime() - date.getTime();
-    
-    if (diffInMs <= 0) return "Today"; 
-    
-    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-    
-    if (diffInDays === 0) return "Today";
-    if (diffInDays === 1) return "Yesterday";
+    if (isNaN(date.getTime())) return "Today"; 
+    const diffInDays = Math.floor((new Date() - date) / (1000 * 60 * 60 * 24));
+    if (diffInDays <= 0) return "Today";
+    if (diffInDays === 1) return "1d ago";
     if (diffInDays < 30) return `${diffInDays}d ago`;
-
-    return date.toLocaleDateString("en-IN", {
-      timeZone: "IST", 
-      day: "2-digit",
-      month: "short",
-    });
-  } catch (error) {
-    return dateString;
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  } catch {
+    return "Today";
   }
 };
 
 export default React.memo(function JobCard({ job }) {
+  const router = useRouter(); 
+
   const {
-    title = "Senior UX Designer",
-    company = "OneTrust",
-    location = "",
-    salary = "Stipend Disclosed on Site",
+    title = "Position",
+    company = "Company",
+    location = "Remote",
+    salary = "Stipend Disclosed",
     postedDate = "Today",
     applyUrl = "#",
+    source
   } = job || {};
 
-  // States
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [mounted, setMounted] = useState(false); // 👈 ADDED: Portal ke liye Hydration check
+  const [mounted, setMounted] = useState(false); 
+  const [isCheckingAuth, setIsCheckingAuth] = useState(false); 
 
-  // Hydration fix for Portal
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Handlers
-  const handleApplyClick = (e) => {
+  // ⚡ ASLI SESSION CHECK LOGIC
+  const handleApplyClick = async (e) => {
     e.preventDefault();
-    if (applyUrl && applyUrl !== "#") {
-      setIsModalOpen(true);
-      // Background scroll rokne ke liye
-      document.body.style.overflow = "hidden"; 
+    if (!applyUrl || applyUrl === "#") return;
+
+    setIsCheckingAuth(true); 
+
+    try {
+      if (!supabase) throw new Error("Supabase not configured");
+
+      // Asli check: Supabase cookies me session dhoondhega
+      const { data: { session } } = await supabase.auth.getSession();
+
+      if (!session) {
+        router.push("/login"); // Session nahi mila -> Login
+      } else {
+        setIsModalOpen(true); // Session mila -> Popup
+        document.body.style.overflow = "hidden"; 
+      }
+    } catch (error) {
+      console.error("Auth Error:", error);
+      router.push("/login"); // Safe fallback
+    } finally {
+      setIsCheckingAuth(false);
     }
   };
 
@@ -75,102 +81,87 @@ export default React.memo(function JobCard({ job }) {
 
   const closeModal = () => {
     setIsModalOpen(false);
-    document.body.style.overflow = "unset"; // Background scroll wapas chalu
+    document.body.style.overflow = "unset"; 
   };
 
   return (
     <>
-      <div className="bg-white rounded-[24px] sm:rounded-[28px] p-6 border border-slate-200/80 shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:shadow-[0_8px_24px_rgba(0,0,0,0.08)] hover:border-slate-300 transition-all duration-200 flex flex-col justify-between h-full group">
+      {/* MINIMAL DESIGN: No heavy shadows, just clean borders and typography */}
+      <div className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-slate-300 transition-colors flex flex-col justify-between h-full relative group">
         
-        {/* 1. Top Row */}
+        {/* 🌟 GREEN STAR BADGE (Only for your database) */}
+        {source === "Database" && (
+          <div className="absolute top-5 right-5 text-emerald-500" title="Verified Premium Job">
+            <svg className="w-5 h-5 drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+            </svg>
+          </div>
+        )}
+
         <div>
-          <div className="flex items-center justify-between gap-2 mb-5">
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#EFF8FF] text-[#0070F3] border border-[#D8EEFF] truncate max-w-[180px]">
-              {company}
-            </span>
-            <span 
-              suppressHydrationWarning={true}
-              className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#EAF8F1] text-[#0F8648] shrink-0"
-            >
-              {formatDate(postedDate)}
-            </span>
+          {/* Top Row: Company & Date (Clean text, no colored pills) */}
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-3 pr-8">
+            <span className="text-slate-700 font-semibold truncate max-w-[150px]">{company}</span>
+            <span>•</span>
+            <span suppressHydrationWarning>{formatDate(postedDate)}</span>
           </div>
 
-          {/* 2. Middle Row */}
+          {/* Middle Row: Title & Location */}
           <div className="mb-6">
-            <button 
-              onClick={handleApplyClick}
-              className="block group-hover:text-blue-600 transition-colors text-left cursor-pointer w-full"
-            >
-              <h3 className="text-lg sm:text-xl font-black text-slate-950 line-clamp-2 leading-snug mb-2 tracking-tight hover:underline decoration-blue-300">
+            <button onClick={handleApplyClick} className="block text-left cursor-pointer w-full pr-4">
+              <h3 className="text-lg font-semibold text-slate-900 leading-snug mb-1.5 group-hover:text-blue-600 transition-colors">
                 {title}
               </h3>
             </button>
-
-            <p className="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-1.5 mt-2">
-              <svg className="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            <div className="flex items-center gap-1.5 text-sm text-slate-500">
+              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <span className="truncate">{location || "Remote"}</span>
-            </p>
+              <span className="truncate">{location}</span>
+            </div>
           </div>
         </div>
 
-        {/* 3. Footer */}
-        <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3 mt-auto">
-          <span className="text-xs sm:text-sm font-bold text-slate-800 truncate">
+        {/* Footer: Salary & Apply Button */}
+        <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
+          <span className="text-sm font-medium text-slate-700 truncate pr-2">
             {salary}
           </span>
           <button
             onClick={handleApplyClick}
-            className="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0A1128] hover:bg-slate-800 active:scale-95 transition-all shadow-sm shrink-0 flex items-center gap-1.5 cursor-pointer"
+            disabled={isCheckingAuth}
+            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 transition-colors shrink-0 min-w-[80px] flex justify-center items-center"
           >
-            <span>Apply</span>
-            <span className="text-base leading-none">&rarr;</span>
+            {isCheckingAuth ? (
+              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+            ) : (
+              "Apply"
+            )}
           </button>
         </div>
       </div>
 
-      {/* 🚀 REACT PORTAL: Yeh modal ab sidha <body> mein render hoga, Navbar/Footer ke upar! */}
+      {/* 🚀 MINIMAL REACT PORTAL POPUP */}
       {isModalOpen && mounted && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md animate-fade-in">
-          
-          {/* Modal Background Click to Close */}
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
           <div className="absolute inset-0 cursor-pointer" onClick={closeModal}></div>
-
-          {/* Modal Card */}
-          <div className="relative bg-white rounded-[2rem] p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-100 transform transition-all animate-fade-in-up z-10">
-            
-            <div className="w-16 h-16 bg-[#EFF8FF] text-[#0070F3] rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm border border-[#D8EEFF]">
-              <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-              </svg>
-            </div>
-            
-            <h3 className="text-2xl font-black text-slate-900 text-center mb-3 tracking-tight">Almost there!</h3>
-            
-            <p className="text-sm text-slate-500 font-medium text-center mb-8 leading-relaxed">
-              You are being securely redirected to <strong className="text-slate-800">{company}</strong>'s official portal to complete your application. Best of luck! 🚀
+          <div className="relative bg-white rounded-2xl p-6 sm:p-8 max-w-sm w-full shadow-xl border border-slate-100 z-10">
+            <h3 className="text-xl font-bold text-slate-900 text-center mb-2">Redirecting...</h3>
+            <p className="text-sm text-slate-500 text-center mb-6 leading-relaxed">
+              You're about to securely open <strong className="text-slate-800">{company}</strong>'s official portal.
             </p>
-            
             <div className="flex gap-3">
-              <button
-                onClick={closeModal}
-                className="flex-1 py-3.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors active:scale-95"
-              >
+              <button onClick={closeModal} className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
                 Cancel
               </button>
-              <button
-                onClick={handleConfirmApply}
-                className="flex-1 py-3.5 rounded-xl font-bold text-white bg-[#0A1128] hover:bg-slate-800 transition-colors shadow-md active:scale-95"
-              >
+              <button onClick={handleConfirmApply} className="flex-1 py-2.5 rounded-lg text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition-colors">
                 Continue
               </button>
             </div>
           </div>
         </div>,
-        document.body // 👈 Yeh jaadu hai! Isse modal sabse upar aa jayega.
+        document.body 
       )}
     </>
   );

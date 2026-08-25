@@ -17,7 +17,7 @@ export function proxy(request) {
     '/login',
     '/signup',
     '/forgot-password',
-    '/post-job',
+   
     '/privacy',
     '/Remote',
     '/Terms',

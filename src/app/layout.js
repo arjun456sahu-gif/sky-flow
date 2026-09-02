@@ -1,10 +1,9 @@
-
-
 import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/react";
+import GlobalApiLoader from "@/components/GlobalApiLoader"; // ⚡ 1. Yahan import add kiya hai
 
 export const metadata = {
   title: {
@@ -22,7 +21,6 @@ export const metadata = {
   
   verification: {
     google: "5Lkl1P_d7hcBUz9IwxUjPhUp-7wRWfBk7Xt-Qm2O7C4",
-    // ⚡ NAYA: Impact site verification tag yahan 'other' ke andar add kiya gaya hai
     other: {
       'impact-site-verification': 'c87488a8-5907-4fd7-9240-f91d56da1dda',
     },
@@ -42,6 +40,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-white text-slate-900 antialiased min-h-screen flex flex-col" suppressHydrationWarning>
+        
+        {/* NextTopLoader - UI progress bar draw karega */}
         <NextTopLoader
           color="#4F46E5"          // Indigo color
           initialPosition={0.08}
@@ -53,6 +53,10 @@ export default function RootLayout({ children }) {
           speed={200}
           shadow="0 0 10px #4F46E5,0 0 5px #4F46E5"
         />
+        
+        {/* ⚡ 2. GlobalApiLoader - Jo background API calls ko track karega */}
+        <GlobalApiLoader />
+
         <NavBar />
         
         <main className="grow bg-white w-full flex flex-col">

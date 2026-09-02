@@ -1,6 +1,6 @@
 
 
-
+import NextTopLoader from "nextjs-toploader";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
 import Footer from "@/components/Footer";
@@ -42,7 +42,17 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-white text-slate-900 antialiased min-h-screen flex flex-col" suppressHydrationWarning>
-        
+        <NextTopLoader
+          color="#4F46E5"          // Indigo color
+          initialPosition={0.08}
+          crawlSpeed={200}
+          height={3}               // 3px sleek line
+          crawl={true}
+          showSpinner={false}      // No annoying circle spinner
+          easing="ease"
+          speed={200}
+          shadow="0 0 10px #4F46E5,0 0 5px #4F46E5"
+        />
         <NavBar />
         
         <main className="grow bg-white w-full flex flex-col">

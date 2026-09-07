@@ -5,12 +5,10 @@ import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation"; 
 import { createClient } from "@supabase/supabase-js"; 
 
-// ⚡ Client component ke bahar Supabase initialize kiya (Taki bar-bar load na ho)
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const supabase = (supabaseUrl && supabaseKey) ? createClient(supabaseUrl, supabaseKey) : null;
 
-// Date Formatter
 const formatDate = (dateString) => {
   if (!dateString) return "Today";
   try {
@@ -29,15 +27,14 @@ const formatDate = (dateString) => {
 export default React.memo(function JobCard({ job }) {
   const router = useRouter(); 
 
-  const {
-    title = "Position",
-    company = "Company",
-    location = "Remote",
-    salary = "Stipend Disclosed",
-    postedDate = "Today",
-    applyUrl = "#",
-    source
-  } = job || {};
+  const id = job?.id;
+  const title = job?.title || job?.position || "Role Title";
+  const company = job?.company || job?.company_name || "Company";
+  const location = job?.location || "Remote";
+  const salary = job?.salary || job?.stipend || "Stipend Disclosed";
+  const postedDate = job?.postedDate || job?.created_at || "Today";
+  const applyUrl = job?.applyUrl || job?.apply_url || "#";
+  const source = job?.source;
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [mounted, setMounted] = useState(false); 
@@ -47,30 +44,39 @@ export default React.memo(function JobCard({ job }) {
     setMounted(true);
   }, []);
 
-  // ⚡ ASLI SESSION CHECK LOGIC
-  const handleApplyClick = async (e) => {
+  // ⚡ SMART CLICK LOGIC
+  const handleCardClick = async (e) => {
     e.preventDefault();
-    if (!applyUrl || applyUrl === "#") return;
 
-    setIsCheckingAuth(true); 
+    if (source === "Database") {
+      // 1. Agar Database ki job hai -> Dynamic Page par bhejo (Sahi table name ke sath)
+      const tableName = (job?.stipend !== undefined || job?.type === "internship") 
+        ? "internships" 
+        : "verifyjob";
+        
+      router.push(`/role/${id}?type=${tableName}`);
+      
+    } else {
+      // 2. Agar Adzuna ki job hai -> Purana Auth & Popup logic
+      if (!applyUrl || applyUrl === "#") return;
+      setIsCheckingAuth(true); 
 
-    try {
-      if (!supabase) throw new Error("Supabase not configured");
+      try {
+        if (!supabase) throw new Error("Supabase not configured");
+        const { data: { session } } = await supabase.auth.getSession();
 
-      // Asli check: Supabase cookies me session dhoondhega
-      const { data: { session } } = await supabase.auth.getSession();
-
-      if (!session) {
-        router.push("/login"); // Session nahi mila -> Login
-      } else {
-        setIsModalOpen(true); // Session mila -> Popup
-        document.body.style.overflow = "hidden"; 
+        if (!session) {
+          router.push("/login"); 
+        } else {
+          setIsModalOpen(true); 
+          document.body.style.overflow = "hidden"; 
+        }
+      } catch (error) {
+        console.error("Auth Error:", error);
+        router.push("/login"); 
+      } finally {
+        setIsCheckingAuth(false);
       }
-    } catch (error) {
-      console.error("Auth Error:", error);
-      router.push("/login"); // Safe fallback
-    } finally {
-      setIsCheckingAuth(false);
     }
   };
 
@@ -86,10 +92,13 @@ export default React.memo(function JobCard({ job }) {
 
   return (
     <>
-      {/* MINIMAL DESIGN: No heavy shadows, just clean borders and typography */}
-      <div className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-slate-300 transition-colors flex flex-col justify-between h-full relative group">
+      {/* Pura card clickable hai */}
+      <div 
+        onClick={handleCardClick} 
+        className="bg-white rounded-2xl p-5 border border-slate-200 hover:border-slate-300 transition-all duration-300 flex flex-col justify-between h-[220px] relative group hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)] cursor-pointer outline-none"
+      >
         
-        {/* 🌟 GREEN STAR BADGE (Only for your database) */}
+        {/* 🌟 ORIGINAL GREEN STAR BADGE (Sirf simple icon) */}
         {source === "Database" && (
           <div className="absolute top-5 right-5 text-emerald-500" title="Verified Premium Job">
             <svg className="w-5 h-5 drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24">
@@ -99,7 +108,7 @@ export default React.memo(function JobCard({ job }) {
         )}
 
         <div>
-          {/* Top Row: Company & Date (Clean text, no colored pills) */}
+          {/* Top Row: Company & Date */}
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500 mb-3 pr-8">
             <span className="text-slate-700 font-semibold truncate max-w-[150px]">{company}</span>
             <span>•</span>
@@ -108,13 +117,11 @@ export default React.memo(function JobCard({ job }) {
 
           {/* Middle Row: Title & Location */}
           <div className="mb-6">
-            <button onClick={handleApplyClick} className="block text-left cursor-pointer w-full pr-4">
-              <h3 className="text-lg font-semibold text-slate-900 leading-snug mb-1.5 group-hover:text-blue-600 transition-colors">
-                {title}
-              </h3>
-            </button>
-            <div className="flex items-center gap-1.5 text-sm text-slate-500">
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <h3 className="text-lg font-semibold text-slate-900 leading-snug mb-1.5 group-hover:text-blue-600 transition-colors line-clamp-2">
+              {title}
+            </h3>
+            <div className="flex items-center gap-1.5 text-sm text-slate-500 mt-2">
+              <svg className="w-4 h-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
@@ -123,26 +130,26 @@ export default React.memo(function JobCard({ job }) {
           </div>
         </div>
 
-        {/* Footer: Salary & Apply Button */}
+        {/* Footer: Salary & Arrow Icon (>) */}
         <div className="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
           <span className="text-sm font-medium text-slate-700 truncate pr-2">
             {salary}
           </span>
-          <button
-            onClick={handleApplyClick}
-            disabled={isCheckingAuth}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 transition-colors shrink-0 min-w-[80px] flex justify-center items-center"
-          >
+          
+          {/* ⚡ '>' Icon Button (Apply button ki jagah) */}
+          <div className="w-9 h-9 rounded-full bg-slate-50 group-hover:bg-blue-50 border border-slate-100 group-hover:border-blue-100 flex items-center justify-center transition-colors shrink-0">
             {isCheckingAuth ? (
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></span>
+              <span className="w-4 h-4 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></span>
             ) : (
-              "Apply"
+              <svg className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
+              </svg>
             )}
-          </button>
+          </div>
         </div>
       </div>
 
-      {/* 🚀 MINIMAL REACT PORTAL POPUP */}
+      {/* 🚀 MINIMAL REACT PORTAL POPUP (Adzuna ke liye) */}
       {isModalOpen && mounted && createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm animate-fade-in">
           <div className="absolute inset-0 cursor-pointer" onClick={closeModal}></div>

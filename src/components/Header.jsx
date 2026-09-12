@@ -51,7 +51,7 @@ export default function DynamicHero() {
   };
 
   const defaultData = {
-    badge: "Explore Jobs",
+    badge: "Explore Opportunities",
     title: "Find Your Next Opportunity",
     highlight: "Opportunity",
     subtitle: "Browse through our curated list of tech roles.",

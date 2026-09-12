@@ -42,7 +42,7 @@ export default function Navbar() {
                   isActive('/jobs') ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
                 }`}
               >
-                Jobs
+                Careers
               </Link>
             </div>
 
@@ -102,7 +102,7 @@ export default function Navbar() {
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:text-sky-600 hover:bg-sky-50 transition-all"
             >
-              💼 Jobs
+              💼 Careers
             </Link>
 
             <div className="h-px bg-slate-100 my-1.5 mx-2"></div> {/* Divider */}

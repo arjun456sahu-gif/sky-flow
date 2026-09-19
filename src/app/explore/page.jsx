@@ -28,10 +28,11 @@ export default function ExplorePage() {
       <Header />
       
       <main className="w-full">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
+        {/* ⚡ CONTAINER KO THODA NARROW KIYA HAI TAKI ROW ACHI DIKHE (max-w-4xl) */}
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20">
           
           {/* Super Clean Header */}
-          <div className="mb-10 max-w-2xl">
+          <div className="mb-10">
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 mb-3">
               Latest Internships
             </h1>
@@ -40,11 +41,11 @@ export default function ExplorePage() {
             </p>
           </div>
 
-          {/* Single Grid of 20 Jobs - No Filters, No Rows */}
+          {/* ⚡ 1-COLUMN LIST (Ek ke niche ek jobs) */}
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="flex flex-col gap-4">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="w-full h-[220px] rounded-2xl bg-zinc-100/80 animate-pulse border border-zinc-200/50" />
+                <div key={i} className="w-full h-[100px] rounded-2xl bg-zinc-100/80 animate-pulse border border-zinc-200/50" />
               ))}
             </div>
           ) : jobs.length === 0 ? (
@@ -52,7 +53,8 @@ export default function ExplorePage() {
               <p className="text-zinc-500 font-medium">No internships found at the moment.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            // ⚡ GRID HATA KAR FLEX-COL LAGA DIYA HAI
+            <div className="flex flex-col gap-4">
               {jobs.map((job) => (
                 <JobCard key={job.id} job={job} />
               ))}
